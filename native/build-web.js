@@ -6,6 +6,8 @@
 const fs = require('fs'), path = require('path');
 const PLATFORM = process.argv[2] || 'ios';
 if (!['ios', 'android'].includes(PLATFORM)) throw new Error('usage: node build-web.js ios|android');
+// The Android app is free with a one-time in-app upgrade (Genogram Plus); the iOS app is paid upfront with everything open.
+const FREEMIUM = PLATFORM === 'android';
 const root = path.resolve(__dirname, '..'), out = path.join(__dirname, 'www');
 const COPY = ['index.html', 'css', 'js', 'data', 'fonts', 'icons'];
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out);
@@ -19,7 +21,7 @@ const re = /<script src="((?:data|js)\/[^"]+\.js)"><\/script>\s*/g, list = [];
 html = html.replace(re, (m, src) => { list.push(src); return ''; });
 if (!list.includes('js/app.js')) throw new Error('index.html: app scripts not found');
 html = html.replace('<link rel="manifest" href="manifest.webmanifest">', '')
-  .replace('</body>', '<script>window.GENO_SCRIPTS = ' + JSON.stringify(list) + ';</script>\n<script src="js/capacitor.js"></script>\n<script src="js/native.js"></script>\n</body>');
+  .replace('</body>', '<script>window.GENO_SCRIPTS = ' + JSON.stringify(list) + ';' + (FREEMIUM ? ' window.GENO_FREEMIUM = true;' : '') + '</script>\n<script src="js/capacitor.js"></script>\n<script src="js/native.js"></script>\n</body>');
 // web-only Apple home-screen tags are not needed inside the app
 html = html.replace(/\s*<meta name="apple-[^>]*>/g, '').replace(/\s*<link rel="apple-touch-icon"[^>]*>/g, '');
 fs.writeFileSync(path.join(out, 'index.html'), html);

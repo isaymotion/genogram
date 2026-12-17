@@ -3,6 +3,11 @@
       because the phone may clear a web view's storage when space runs low. If the web view's copy is gone, it is restored.
    2. window.GenoNative.save(): writes a picture, PDF, genogram file or backup to the cache and opens the native share sheet.
    3. window.GenoNative.bio / bioCheck(): face or fingerprint unlock for the passcode lock.
+   4. Only in the free app (window.GENO_FREEMIUM, set by build-web.js for one store): the one-time upgrade “Genogram Plus”.
+      GenoNative.plus (true once bought), plusPrice (the store's price text), buyPlus() -> 'ok' | 'pending' | 'fail',
+      restorePlus() -> true | false. The purchase is handled by the store on the phone: no server, no account of ours.
+      The last known answer is kept in the phone's storage (key "geno-plus", not a g:v1: key) so Plus works offline;
+      the store is asked again at every start, and a refunded purchase turns Plus off. Event "genoplus" when it changes.
    Then it loads the app's own scripts (window.GENO_SCRIPTS) in order. */
 (function () {
   'use strict';
@@ -50,6 +55,37 @@
       return Bio.verifyIdentity({ reason: reason, title: 'Genogram', useFallback: false }).then(function () { return true; }, function () { return false; });
     }
   };
+  var noop = function () {}, plusReady = Promise.resolve(), plusCheck = noop;
+  if (window.GENO_FREEMIUM) {
+    var IAP = C.registerPlugin('NativePurchases'), PID = 'genogram_plus', PKEY = 'geno-plus', N = window.GenoNative;
+    N.plus = false; N.plusPrice = '';
+    var setPlus = function (on) { on = !!on; var was = N.plus; N.plus = on; Prefs.set({ key: PKEY, value: on ? '1' : '' }).catch(noop); if (was !== on) window.dispatchEvent(new Event('genoplus')); return on; };
+    var owned = function () {
+      return IAP.getPurchases({ productType: 'inapp' }).then(function (r) {
+        return ((r && r.purchases) || []).some(function (t) { return t && t.productIdentifier === PID && (t.purchaseState == null || String(t.purchaseState) === '1'); });
+      });
+    };
+    N.buyPlus = function () {
+      return IAP.purchaseProduct({ productIdentifier: PID, productType: 'inapp' }).then(function (t) {
+        var st = t && t.purchaseState != null ? String(t.purchaseState) : '1';
+        if (st === '1') { setPlus(true); return 'ok'; }
+        return st === '2' ? 'pending' : 'fail';
+      }, function () {   // cancelled, or already owned: ask the store what this account has
+        return owned().then(function (o) { if (o) { setPlus(true); return 'ok'; } return 'fail'; }, function () { return 'fail'; });
+      });
+    };
+    N.restorePlus = function () {
+      return IAP.restorePurchases().catch(noop).then(owned).then(function (o) { if (o) setPlus(true); return o; }, function () { return false; });
+    };
+    plusReady = Prefs.get({ key: PKEY }).then(function (g) { N.plus = !!(g && g.value === '1'); }, noop);
+    plusCheck = function () {   // after the app has started; one store request at a time
+      IAP.restorePurchases().catch(noop).then(owned).then(setPlus, noop)
+        .then(function () { return IAP.getProducts({ productIdentifiers: [PID], productType: 'inapp' }); })
+        .then(function (r) { var pr = r && r.products && r.products[0]; if (pr && pr.priceString) N.plusPrice = pr.priceString; }, noop);
+      try { IAP.addListener('transactionUpdated', function () { owned().then(function (o) { if (o) setPlus(true); }, noop); }); } catch (e) {}
+    };
+  }
   var bioReady = Bio.isAvailable({ useFallback: false }).then(function (r) { window.GenoNative.bio = !!(r && r.isAvailable); }, function () {});
-  Promise.all([restore().catch(function () {}), bioReady]).then(loadApp, loadApp);
+  var start = function () { loadApp(); setTimeout(plusCheck, 1500); };
+  Promise.all([restore().catch(noop), bioReady, plusReady]).then(start, start);
 })();

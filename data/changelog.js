@@ -4,6 +4,26 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.9.0',
+    date: '2026-12-17',
+    only: 'freemium',
+    title: "Genogram is free, with Genogram Plus",
+    items: [
+      { type: 'feature', text: "The app is now free to use for the core family, the basic symbols and the most common lines, with pictures saved under a small “Made with Genogram” line." },
+      { type: 'feature', text: "Genogram Plus, a one-time purchase, opens every relative, symbol, couple kind and relationship line, Move people, the household outline, notes, Save PDF, Share file and clean pictures. See About.", href: '#/about' },
+      { type: 'update', text: "Backups, the passcode lock, the guide and Tagalog stay free. Every genogram you already have opens and draws exactly as before." }
+    ]
+  },
+  {
+    version: '1.9.0',
+    date: '2026-12-17',
+    only: 'full',
+    title: "Small improvements",
+    items: [
+      { type: 'update', text: "Small improvements behind the scenes. Your genograms look and work exactly the same." }
+    ]
+  },
+  {
     version: '1.8.2',
     date: '2026-12-17',
     title: "Wording fixes in the phone app",

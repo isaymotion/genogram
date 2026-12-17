@@ -11,6 +11,7 @@ Draw a clear family genogram in minutes: add the family, mark how people relate,
 - **Step 2, Relationships:** lines between any two people: close, very close / enmeshed, distant, conflictual, close but conflictual, cut off / estranged, abusive toward.
 - **Step 3, Genogram:** drawn automatically with standard symbols, siblings and children oldest to youngest, and a key that lists only what the chart uses. Save as a picture (PNG) or a one-page A4 PDF; both are made on the device.
 - **Six generations and four partners:** great-grandparents above the grandparent chosen as their child; a third and fourth partner joined by a line over the top.
+- **1.9.0:** the Android app becomes free with a one-time in-app upgrade, **Genogram Plus** (`genogram_plus`). `native/build-web.js android` sets `window.GENO_FREEMIUM`; `js/app.js` then locks the Plus features (see the Genogram Plus block) and `native/js/native.js` talks to the store through `@capgo/native-purchases` (no server). The iOS app and the website are unchanged: everything open.
 - **1.8.2:** no store or platform names in the phone app (Apple rejected 1.8.1 under guideline 2.3.10 for a Google Play mention in What's new). `native/build-web.js ios|android` removes Apple-only web tags and fails the build if the other store's words appear in `www`.
 - **1.8.1:** the phone version (`window.Capacitor`) shows its own privacy wording (`PRIVACY_APP` in `js/app.js`, `backup.textApp` in `data/strings.js`, app variant of the backup reminder). `privacy.html` is the public privacy policy for the store listings (https://isaymotion.github.io/genogram/privacy.html); it is a separate page, not part of the app.
 - **1.8.0:** hooks for the store (phone) version, which lives on the `store` branch: `deliver()` and `bkExport()` use `window.GenoNative.save()` when it exists, the lock screen offers `GenoNative.bioCheck()`, and no service worker is registered inside the phone app. On the website nothing changes.
@@ -106,6 +107,6 @@ Reusable CSS classes are in `css/app.css`: `btn`, `btn--solid`, `link-btn`, `fil
 
 ## Attribution
 
-App created by Isabella Navarro, MD. Latest version November 2026. isaymotion@gmail.com
+App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com
 
 A tool for the Psychiatry and Public Mental Health Residency Training Program, Mariveles Mental Wellness and General Hospital. Everything you enter stays on this device unless you export it; nothing is sent to a server.

@@ -472,5 +472,32 @@ window.CONTENT_TL = {
   "Face and fingerprint unlock": "Pagbukas gamit ang mukha at fingerprint",
   "If the passcode lock is on, the app can open with your phone’s face or fingerprint unlock. Your phone does this check itself: the app never sees or keeps any face or fingerprint data.": "Kapag naka-on ang passcode lock, mabubuksan ang app gamit ang pagbukas sa mukha o fingerprint ng iyong telepono. Ang telepono mismo ang nagsusuri nito: hindi kailanman nakikita o itinatago ng app ang anumang data ng mukha o fingerprint.",
   "Delete a genogram from the home screen, or delete the app to remove everything. Because nothing is kept anywhere else, deleted genograms cannot be recovered without a backup file.": "Burahin ang isang genogram mula sa home screen, o burahin ang app para alisin ang lahat. Dahil walang nakatago sa ibang lugar, hindi na maibabalik ang nabura nang genogram kung walang backup file.",
-  "Your {n} genograms are saved only on this device. A backup file keeps them safe if the phone is lost or the app is deleted.": "Ang {n} mong genogram ay naka-save lamang sa device na ito. Pinananatili silang ligtas ng backup file kung mawala ang telepono o mabura ang app."
+  "Your {n} genograms are saved only on this device. A backup file keeps them safe if the phone is lost or the app is deleted.": "Ang {n} mong genogram ay naka-save lamang sa device na ito. Pinananatili silang ligtas ng backup file kung mawala ang telepono o mabura ang app.",
+  /* 1.9.0 Genogram Plus (free phone app only); draft */
+  "Every relative: great-grandparents, step-parents, half-siblings, aunts and uncles, cousins, in-laws, grandchildren, pets and others in the household": "Lahat ng kamag-anak: lolo't lola sa tuhod, amain at madrasta, kapatid sa ama o sa ina, tito at tita, pinsan, bayaw at hipag, manugang, apo, alagang hayop at iba pang kasama sa bahay",
+  "Every symbol: twins, adoption and foster care, pregnancy and losses, gender identity, medical illness, years of birth and death": "Lahat ng simbolo: kambal, ampon at foster care, pagbubuntis at pagkawala, gender identity, sakit na medikal, taon ng kapanganakan at pagkamatay",
+  "All 25 kinds of couple and all 13 relationship lines": "Lahat ng 25 uri ng mag-asawa o magkapareha at lahat ng 13 linya ng ugnayan",
+  "Move people, outline the household and add notes under the genogram": "Paglipat ng mga tao, pagbalangkas sa sambahayan at mga tala sa ilalim ng genogram",
+  "Save PDF, Share file, and pictures without the “Made with Genogram” line": "Save PDF, Share file, at mga larawang walang linyang “Made with Genogram”",
+  "This is part of": "Bahagi ito ng",
+  "One payment opens every part of the app, for good, on every phone signed in to the same store account.": "Isang bayad lang, bukas na ang buong app habambuhay, sa bawat telepono na naka-sign in sa parehong store account.",
+  "Always free: backups, the passcode lock, the guide and Tagalog.": "Laging libre: backup, passcode lock, gabay at Tagalog.",
+  "Unlock for {price}": "Buksan sa halagang {price}",
+  "Unlock Genogram Plus": "Buksan ang Genogram Plus",
+  "Restore purchase": "Ibalik ang nabili",
+  "Not now": "Hindi muna",
+  "Thank you! Genogram Plus is on.": "Salamat! Bukas na ang Genogram Plus.",
+  "The store cannot be reached right now. Try again later.": "Hindi maabot ang store ngayon. Subukan ulit mamaya.",
+  "Opening the store…": "Binubuksan ang store…",
+  "The payment is not finished yet. Plus turns on by itself once it goes through.": "Hindi pa tapos ang bayad. Kusang bubukas ang Plus kapag pumasok na ito.",
+  "No earlier purchase was found for this store account.": "Walang nakitang naunang pagbili sa store account na ito.",
+  "The purchase was not completed.": "Hindi natapos ang pagbili.",
+  "Genogram Plus is on.": "Bukas ang Genogram Plus.",
+  "Thank you for supporting the app.": "Salamat sa pagsuporta sa app.",
+  "You are using the free version. Genogram Plus, a one-time purchase, adds:": "Libreng bersyon ang gamit mo. Ang Genogram Plus, isang beses na bayad, ay nagdaragdag ng:",
+  "See Genogram Plus": "Tingnan ang Genogram Plus",
+  "Made with Genogram": "Made with Genogram",
+  /* 1.9.0 Plus privacy row; draft */
+  "Genogram Plus": "Genogram Plus",
+  "The upgrade is bought through your phone’s store, which handles the payment. The app only asks the store whether your account owns Genogram Plus and keeps that yes or no on this phone. It never sees your payment details.": "Binibili ang upgrade sa store ng iyong telepono, na siyang humahawak sa bayad. Itinatanong lang ng app sa store kung pagmamay-ari ng account mo ang Genogram Plus, at itinatago ang oo o hindi sa teleponong ito. Hindi nito nakikita ang mga detalye ng iyong bayad."
 };

@@ -3,9 +3,9 @@ window.APP_META = {
   name: 'Genogram',
   short: 'Genogram',
   tagline: 'Family genogram maker',
-  version: '1.8.2',
+  version: '1.9.0',
   repo: 'genogram',
-  attribution: 'App created by Isabella Navarro, MD. Latest version November 2026. isaymotion@gmail.com'
+  attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
 
 /* Other isaymotion apps, listed as the last group ("Other apps") in the menu. External links only:

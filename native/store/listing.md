@@ -8,7 +8,7 @@ Copy each block into the matching box. Character limits are in brackets; every b
 - **Support / website URL:** https://isaymotion.github.io/genogram/
 - **Contact email:** isaymotion@gmail.com
 - **Category:** Medical (Apple: secondary category Education)
-- **Price:** USD 8.99, one-time (paid app). No ads, no in-app purchases.
+- **Price:** App Store: USD 8.99, one-time (paid app), everything included, no in-app purchases. Google Play (from 1.9.0): **Free**, with one in-app product, **Genogram Plus** (product ID `genogram_plus`, one-time, “one-time product”, not a subscription; price her choice, suggested the same as the App Store). No ads on either store.
 - **Data collected:** none (Apple "Data Not Collected"; Google Data safety "No data collected, no data shared").
 - **Copyright (Apple):** 2026 Ma. Isabella P. Navarro
 
@@ -69,6 +69,9 @@ PRIVATE BY DESIGN
 • Optional passcode lock with fingerprint or face unlock   ← Google Play (use this line instead)
 • Back up to a file and restore on another device
 • Share one genogram as a file with a colleague
+
+GENOGRAM PLUS   ← Google Play only (leave this block out of the App Store text)
+Free: the index person, parents, siblings, partners, children and grandparents, the basic symbols, married, separated and divorced couples, and close, distant, conflictual and cut-off lines. Genogram Plus, one purchase, opens every relative and symbol, all 25 couple kinds and 13 relationship lines, Move people, the household outline, notes, Save PDF, Share file and pictures without the "Made with Genogram" line. Backups and the passcode lock are always free.
 
 Genogram is a drawing tool for clinical and teaching work. It does not diagnose or give medical advice. Use initials or an alias, and follow your institution's rules on patient information.
 

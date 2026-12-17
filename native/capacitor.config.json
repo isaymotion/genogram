@@ -4,7 +4,13 @@
   "webDir": "www",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#F4FAFB"
+    "backgroundColor": "#F4FAFB",
+    "includePlugins": [
+      "@capacitor/filesystem",
+      "@capacitor/preferences",
+      "@capacitor/share",
+      "@capgo/capacitor-native-biometric"
+    ]
   },
   "android": {
     "backgroundColor": "#F4FAFB"

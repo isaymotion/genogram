@@ -48,7 +48,10 @@
   if (window.MIGRATE_KEYS) migrateKeys(window.MIGRATE_KEYS);
 
   var META = window.APP_META || {};
-  var CHANGELOG = window.APP_CHANGELOG || [];
+  /* FREEMIUM: the free phone app with the one-time “Genogram Plus” upgrade (native/build-web.js sets it for one store only).
+     Everywhere else (the paid app, tests) everything is open and nothing about Plus is shown. */
+  var FREEMIUM = !!window.GENO_FREEMIUM;
+  var CHANGELOG = (window.APP_CHANGELOG || []).filter(function (e) { return !e.only || e.only === (FREEMIUM ? 'freemium' : 'full'); });
   var ATTRIBUTION = META.attribution || '';
   var APP_NAME = META.name || document.title;
   var APP_LINKS = window.APP_LINKS || [];
@@ -586,6 +589,7 @@
         segGroup('theme', t('theme.title'), [['auto', t('theme.auto')], ['light', t('theme.light')], ['dark', t('theme.dark')]], getTheme()) +
         segGroup('aboutTextSize', t('textsize.title'), sizes, String(store.get('textSize', '100'))) +
       '</div>' +
+      (FREEMIUM ? '<h2>Genogram Plus</h2><div class="card lockcard">' + plusCard() + '</div>' : '') +
       '<h2>' + esc(tx('Privacy')) + '</h2><div class="card lockcard">' + lockCard() + '</div>' +
       '<h2>' + esc(t('about.tips')) + '</h2><div class="card"><ul class="prose" style="margin:0;padding-left:1.2em">' +
         [1, 2, 3, 4, 5].map(function (i) { return '<li>' + rich(t('about.tip' + i)) + '</li>'; }).join('') +
@@ -887,20 +891,20 @@
     var ri = G.relInfo(m.rel), r = ri.role, sc = 'data-m="' + esc(m.id) + '"', ofLab = G.FAM_OF[r], partner = G.FAM_PARTNER_ROLES.indexOf(r) >= 0, kid = G.FAM_TWIN_ROLES.indexOf(r) >= 0;
     return '<div class="member__edit">' +
       '<div class="flds">' + field(tx('Name'), textIn(sc, 'name', m.name, tx('Name or initials')), 'w2') +
-        field(tx('Relationship to the index person'), '<select ' + sc + ' data-k="rel">' + relOptions(m.rel) + '</select>', 'w2') +
+        field(tx('Relationship to the index person'), '<select ' + sc + ' data-k="rel">' + plusOpts(relOptions(m.rel), plusRel) + '</select>', 'w2') +
         field(tx('Age'), textIn(sc, 'age', m.age, '33, 8 mo'), 'w1') +
         (!ri.sex ? field(tx('Sex'), '<select ' + sc + ' data-k="sex">' + opt('', tx('Not stated'), m.sex) + opt('Male', tx('Male'), m.sex) + opt('Female', tx('Female'), m.sex) + '</select>', 'w1') : '') + '</div>' +
       (ofLab || partner ? '<div class="flds">' + (ofLab ? field(tx(ofLab), '<select ' + sc + ' data-k="of">' + ofOptions(c, m) + '</select>', 'w2') : '') +
-        (partner ? field(tx('Couple’s relationship'), '<select ' + sc + ' data-k="relStatus">' + G.famCoupleOptions(m.relStatus, tx(r === 'exsp' ? 'Separated' : r === 'spouse' ? 'As set for the index person' : 'Married / partners'), tx) + '</select>', 'w2') : '') + '</div>' : '') +
+        (partner ? field(tx('Couple’s relationship'), '<select ' + sc + ' data-k="relStatus">' + plusOpts(G.famCoupleOptions(m.relStatus, tx(r === 'exsp' ? 'Separated' : r === 'spouse' ? 'As set for the index person' : 'Married / partners'), tx), plusCouple) + '</select>', 'w2') : '') + '</div>' : '') +
       '<div class="chips">' + segBtns(sc, 'status', [['Living', tx('Living')], ['Deceased', tx('Deceased')]], m.status || 'Living') +
-        chip(sc, 'psych', m.psych, tx('Psychiatric disorder')) + chip(sc, 'subst', m.subst, tx('Substance use disorder')) + chip(sc, 'med', m.med, tx('Medical illness')) + chip(sc, 'withPt', m.withPt, tx('Lives with the index person')) +
-        (kid ? chip(sc, 'twin', m.twin, tx('Twin')) : '') + '</div>' +
-      (kid ? '<div class="flds">' + field(tx('Joined the family'), '<select ' + sc + ' data-k="bond">' + bondOptions(m.bond) + '</select>', 'w2') +
-        field(tx('Pregnancy or loss'), '<select ' + sc + ' data-k="preg">' + opt('', tx('No (a living or deceased person)'), m.preg) + opt('Pregnancy', tx('Current pregnancy'), m.preg) + G.FAM_PREG.slice(1).map(function (o) { return opt(o, tx(o), m.preg); }).join('') + '</select>', 'w2') + '</div>' : '') +
+        chip(sc, 'psych', m.psych, tx('Psychiatric disorder')) + chip(sc, 'subst', m.subst, tx('Substance use disorder')) + chip(sc + lockAttr(), 'med', m.med, tx('Medical illness')) + chip(sc, 'withPt', m.withPt, tx('Lives with the index person')) +
+        (kid ? chip(sc + lockAttr(), 'twin', m.twin, tx('Twin')) : '') + '</div>' +
+      (kid ? '<div class="flds">' + field(tx('Joined the family'), '<select ' + sc + ' data-k="bond">' + plusOpts(bondOptions(m.bond), anyValue) + '</select>', 'w2') +
+        field(tx('Pregnancy or loss'), '<select ' + sc + ' data-k="preg">' + plusOpts(opt('', tx('No (a living or deceased person)'), m.preg) + opt('Pregnancy', tx('Current pregnancy'), m.preg) + G.FAM_PREG.slice(1).map(function (o) { return opt(o, tx(o), m.preg); }).join(''), anyValue) + '</select>', 'w2') + '</div>' : '') +
       '<div class="flds">' + field(tx('Occupation / role'), textIn(sc, 'occ', m.occ, tx('welder, sole earner')), 'w2') + field(tx('Condition / illness'), textIn(sc, 'cond', m.cond, 'MDD, hypertension'), 'w2') +
         field(tx('Number of people (if a group)'), textIn(sc, 'count', m.count, tx('Leave empty for one person'), ' inputmode="numeric"'), 'w2') +
-        field(tx('Gender identity'), '<select ' + sc + ' data-k="gid">' + opt('', tx('Same as the symbol'), m.gid) + G.FAM_GID.map(function (o) { return opt(o, tx(o), m.gid); }).join('') + '</select>', 'w2') +
-        field(tx('Year of birth'), textIn(sc, 'born', m.born, '1958', ' inputmode="numeric" maxlength="10"'), 'w1') + field(tx('Year of death'), textIn(sc, 'died', m.died, '2020', ' inputmode="numeric" maxlength="10"'), 'w1') + '</div>' +
+        field(tx('Gender identity'), '<select ' + sc + ' data-k="gid">' + plusOpts(opt('', tx('Same as the symbol'), m.gid) + G.FAM_GID.map(function (o) { return opt(o, tx(o), m.gid); }).join(''), anyValue) + '</select>', 'w2') +
+        field(tx('Year of birth'), textIn(sc, 'born', m.born, '1958', ' inputmode="numeric" maxlength="10"' + lockRO()), 'w1') + field(tx('Year of death'), textIn(sc, 'died', m.died, '2020', ' inputmode="numeric" maxlength="10"' + lockRO()), 'w1') + '</div>' +
       '<p class="member__acts"><button type="button" class="link-btn" data-act="up" data-id="' + esc(m.id) + '">' + esc(tx('Move up')) + '</button><button type="button" class="link-btn" data-act="down" data-id="' + esc(m.id) + '">' + esc(tx('Move down')) + '</button><button type="button" class="link-btn danger" data-act="rm" data-id="' + esc(m.id) + '">' + esc(tx('Remove')) + '</button></p></div>';
   }
   function memberTitle(m) { return m.name || (m.rel ? tx(m.rel) : tx('New family member')); }
@@ -916,15 +920,15 @@
   function stepFamily(c) {
     G.famIds(c);
     var role = function (x) { return G.relInfo(x.rel).role; }, hasBoth = c.family.some(function (m) { return role(m) === 'father'; }) && c.family.some(function (m) { return role(m) === 'mother'; }), hasSp = c.family.some(function (m) { return role(m) === 'spouse'; });
-    var coupleSel = function (k, cur) { return '<select data-c="1" data-k="' + k + '">' + G.famCoupleOptions(cur, tx('Married / partners'), tx) + '</select>'; };
+    var coupleSel = function (k, cur) { return '<select data-c="1" data-k="' + k + '">' + plusOpts(G.famCoupleOptions(cur, tx('Married / partners'), tx), plusCouple) + '</select>'; };
     var html = '<section class="card idx" style="--c:#1C7A86"><h2 class="grp__h"><span class="grp__dot"></span>' + esc(tx('Index person')) + ' <small>' + esc(tx('the patient or client; drawn with a double outline')) + '</small></h2>' +
       '<div class="flds">' + field(tx('Name shown on the genogram'), textIn('data-c="1"', 'ptName', c.ptName, tx('Patient, initials or an alias')), 'w2') + field(tx('Age'), textIn('data-c="1"', 'ptAge', c.ptAge, '33'), 'w1') +
         '<div class="fld w2"><span>' + esc(tx('Sex')) + '</span>' + segBtns('data-c="1"', 'ptSex', [['Male', tx('Male')], ['Female', tx('Female')], ['', tx('Not stated')]], c.ptSex) + '</div></div>' +
       '<div class="flds">' + field(tx('Occupation / role'), textIn('data-c="1"', 'ptOcc', c.ptOcc, tx('BS ME graduate, unemployed')), 'w2') + field(tx('Condition / illness'), textIn('data-c="1"', 'ptCond', c.ptCond, 'schizophrenia; CKD 3b'), 'w2') +
-        field(tx('Joined the family'), '<select data-c="1" data-k="ptBond">' + bondOptions(c.ptBond) + '</select>', 'w1') +
-        field(tx('Gender identity'), '<select data-c="1" data-k="ptGid">' + opt('', tx('Same as the symbol'), c.ptGid) + G.FAM_GID.map(function (o) { return opt(o, tx(o), c.ptGid); }).join('') + '</select>', 'w1') +
-        field(tx('Year of birth'), textIn('data-c="1"', 'ptBorn', c.ptBorn, '1992', ' inputmode="numeric" maxlength="10"'), 'w1') + (c.ptDead ? field(tx('Year of death'), textIn('data-c="1"', 'ptDied', c.ptDied, '2020', ' inputmode="numeric" maxlength="10"'), 'w1') : '') + '</div>' +
-      '<div class="chips">' + chip('data-c="1"', 'ptFill', c.ptFill !== false, tx('Psychiatric disorder')) + chip('data-c="1"', 'ptSubst', c.ptSubst, tx('Substance use disorder')) + chip('data-c="1"', 'ptMed', c.ptMed, tx('Medical illness')) + chip('data-c="1"', 'ptDead', c.ptDead, tx('Deceased')) + '</div></section>';
+        field(tx('Joined the family'), '<select data-c="1" data-k="ptBond">' + plusOpts(bondOptions(c.ptBond), anyValue) + '</select>', 'w1') +
+        field(tx('Gender identity'), '<select data-c="1" data-k="ptGid">' + plusOpts(opt('', tx('Same as the symbol'), c.ptGid) + G.FAM_GID.map(function (o) { return opt(o, tx(o), c.ptGid); }).join(''), anyValue) + '</select>', 'w1') +
+        field(tx('Year of birth'), textIn('data-c="1"', 'ptBorn', c.ptBorn, '1992', ' inputmode="numeric" maxlength="10"' + lockRO()), 'w1') + (c.ptDead ? field(tx('Year of death'), textIn('data-c="1"', 'ptDied', c.ptDied, '2020', ' inputmode="numeric" maxlength="10"' + lockRO()), 'w1') : '') + '</div>' +
+      '<div class="chips">' + chip('data-c="1"', 'ptFill', c.ptFill !== false, tx('Psychiatric disorder')) + chip('data-c="1"', 'ptSubst', c.ptSubst, tx('Substance use disorder')) + chip('data-c="1"' + lockAttr(), 'ptMed', c.ptMed, tx('Medical illness')) + chip('data-c="1"', 'ptDead', c.ptDead, tx('Deceased')) + '</div></section>';
     html += '<section class="quick"><h2 class="quick__h">' + esc(tx('Add a family member')) + '</h2><div class="quick__chips">' + QUICK.map(function (r) { var g = groupOf({ rel: r });
         return '<button type="button" class="qchip" style="--c:' + g.c + '" data-act="add" data-rel="' + esc(r) + '">+ ' + esc(tx(r)) + '</button>'; }).join('') +
       '<button type="button" class="qchip qchip--more" data-act="add" data-rel="">+ ' + esc(tx('Someone else…')) + '</button></div>' +
@@ -949,24 +953,24 @@
       (c.family.length ? '' : '<p class="hint">' + esc(tx('Add family members first, then come back to connect them.')) + '</p>') +
       c.links.map(function (l, i) {
         return '<div class="linkrow"><span class="linkrow__ico">' + (l.type ? linkIcon(l.type) : '') + '</span>' + field(tx('Person'), sel(i, 'a', l.a, people), 'w2') +
-          field(tx('Relationship'), sel(i, 'type', l.type, G.FAM_LINKS.map(function (t) { return [t.type, t.dir ? tx(t.type) + ' →' : tx(t.type)]; })), 'w2') + field(tx('Other person'), sel(i, 'b', l.b, people), 'w2') +
+          field(tx('Relationship'), plusOpts(sel(i, 'type', l.type, G.FAM_LINKS.map(function (t) { return [t.type, t.dir ? tx(t.type) + ' →' : tx(t.type)]; })), plusLink), 'w2') + field(tx('Other person'), sel(i, 'b', l.b, people), 'w2') +
           '<button type="button" class="link-btn danger" data-act="rml" data-i="' + i + '" aria-label="' + esc(tx('Remove this line')) + '">' + esc(tx('Remove')) + '</button></div>'; }).join('') +
       '<p><button type="button" class="btn" data-act="addl"' + (c.family.length ? '' : ' disabled') + '>+ ' + esc(tx('Add a relationship line')) + '</button></p></section>' +
       '<section class="card"><h2 class="grp__h" style="--c:#6A5E78"><span class="grp__dot"></span>' + esc(tx('The kinds of line')) + '</h2><div class="lib lib--tight">' + G.FAM_LINKS.map(function (t) {
-        return '<div class="lib__row"><span class="lib__ico lib__ico--wide">' + linkIcon(t.type) + '</span><span><strong>' + esc(tx(t.type)) + '</strong></span></div>'; }).join('') + '</div></section>';
+        return '<div class="lib__row"><span class="lib__ico lib__ico--wide">' + linkIcon(t.type) + '</span><span><strong>' + esc(tx(t.type)) + '</strong>' + (!plusOn() && plusLink(t.type) ? ' <span class="plus-tag">Plus</span>' : '') + '</span></div>'; }).join('') + '</div></section>';
   }
   function stepView(c) {
     var L = null; try { L = layoutOf(c, true); } catch (e) { L = null; }
     viewNodes = L ? L.nodes : null;
     if (!L) return '<div class="empty"><h2>' + esc(tx('Nothing to draw yet')) + '</h2><p>' + esc(tx('Add at least one family member and the genogram appears here.')) + '</p><p><a class="btn btn--solid" href="#/chart/' + esc(c.id) + '">' + esc(tx('Add the family')) + '</a></p></div>';
     return '<div class="viewbar"><div class="segb" role="group" aria-label="' + esc(tx('Zoom')) + '"><button type="button" data-act="zoomout" aria-label="' + esc(tx('Zoom out')) + '">−</button><button type="button" data-act="zoomfit">' + esc(tx('Fit')) + '</button><button type="button" data-act="zoomin" aria-label="' + esc(tx('Zoom in')) + '">+</button></div>' +
-        chip('data-c="1"', 'showTitle', c.showTitle !== false, tx('Show the title and date')) + chip('data-c="1"', 'initials', c.initials, tx('Initials only')) + chip('data-c="1"', 'household', c.household, tx('Outline the household')) +
-        '<button type="button" class="filter" data-act="movemode" aria-pressed="' + (moveMode ? 'true' : 'false') + '">' + esc(tx('Move people')) + '</button>' +
+        chip('data-c="1"', 'showTitle', c.showTitle !== false, tx('Show the title and date')) + chip('data-c="1"', 'initials', c.initials, tx('Initials only')) + chip('data-c="1"' + lockAttr(), 'household', c.household, tx('Outline the household')) +
+        '<button type="button" class="filter" data-act="movemode"' + lockAttr() + ' aria-pressed="' + (moveMode ? 'true' : 'false') + '">' + esc(tx('Move people')) + '</button>' +
         (c.pos && Object.keys(c.pos).length ? '<button type="button" class="link-btn" data-act="resetpos">' + esc(tx('Reset positions')) + '</button>' : '') + '</div>' +
       (moveMode ? '<p class="hint" id="move-hint">' + esc(tx('Drag a person left or right. The lines follow. Turn “Move people” off when you are done.')) + '</p>' : '') +
       '<div class="canvas canvas--pz" id="canvas"><div class="canvas__in" id="canvas-in">' + G.svg(L, VIEW_UNIT) + '</div></div>' +
       '<p class="hint">' + esc(tx('Tap a person to edit them. Pinch, or use + and −, to zoom, then drag to move around.')) + '</p>' +
-      '<label class="fld notesfld"><span>' + esc(tx('Notes under the genogram')) + '</span><textarea data-c="1" data-k="notes" rows="3" maxlength="600" placeholder="' + esc(tx('Informant, who drew it, a short summary of the family')) + '">' + esc(c.notes || '') + '</textarea></label>' +
+      '<label class="fld notesfld"><span>' + esc(tx('Notes under the genogram')) + '</span><textarea data-c="1" data-k="notes" rows="3" maxlength="600"' + lockRO() + ' placeholder="' + esc(tx('Informant, who drew it, a short summary of the family')) + '">' + esc(c.notes || '') + '</textarea></label>' +
       (L.left.length ? '<div class="callout callout--caution"><p class="callout__title">' + esc(tx('Not drawn')) + '</p>' + esc(L.left.join(', ')) + '. ' + esc(tx('A relative is drawn when the person who links them to the index person is on the chart (for example the father for paternal relatives) and chosen in their card. Each person has room for four partners: put more in one symbol with “Number of people”.')) + '</div>' : '') +
       (L.linksLeft.length ? '<div class="callout callout--caution"><p class="callout__title">' + esc(tx('Lines not drawn')) + '</p>' + esc(L.linksLeft.join('; ')) + '. ' + esc(tx('One of the two people is not on the chart.')) + '</div>' : '') +
       '<p class="hint">' + txh('The key lists only what this genogram uses. See {link} for everything the app can draw.', { link: '<a href="#/symbols">' + esc(tx('Symbols and lines')) + '</a>' }) + '</p>';
@@ -984,7 +988,7 @@
         (step !== 'view' ? '<button type="button" class="btn" data-act="undo" id="undo-btn"' + (canUndo(c) ? '' : ' disabled') + '>' + esc(tx('Undo')) + '</button>' : '') +
         (step === 'family' ? '<a class="btn" href="' + base + '/lines">' + esc(tx('Relationships')) + '</a><a class="btn btn--solid" href="' + base + '/view">' + esc(tx('See the genogram')) + '</a>'
           : step === 'lines' ? '<a class="btn" href="' + base + '">' + esc(tx('Family')) + '</a><a class="btn btn--solid" href="' + base + '/view">' + esc(tx('See the genogram')) + '</a>'
-          : '<a class="btn" href="' + base + '">' + esc(tx('Edit')) + '</a><button type="button" class="btn" data-act="sharefile">' + esc(tx('Share file')) + '</button><button type="button" class="btn" data-act="png"' + (c.family.length ? '' : ' disabled') + '>' + esc(tx('Save picture')) + '</button><button type="button" class="btn btn--solid" data-act="pdf"' + (c.family.length ? '' : ' disabled') + '>' + esc(tx('Save PDF')) + '</button>') +
+          : '<a class="btn" href="' + base + '">' + esc(tx('Edit')) + '</a><button type="button" class="btn" data-act="sharefile"' + lockAttr() + '>' + esc(tx('Share file')) + '</button><button type="button" class="btn" data-act="png"' + (c.family.length ? '' : ' disabled') + '>' + esc(tx('Save picture')) + '</button><button type="button" class="btn btn--solid" data-act="pdf"' + lockAttr() + (c.family.length ? '' : ' disabled') + '>' + esc(tx('Save PDF')) + '</button>') +
       '</span></div><p class="status" id="ed-status" role="status" aria-live="polite"></p></div>';
   };
   function curChart() { var el = main.querySelector('.editor'); return el ? getChart(el.getAttribute('data-chart')) : null; }
@@ -1019,6 +1023,85 @@
     var b = el.querySelector('button'); if (b) b.addEventListener('click', function () { el.hidden = true; fn(); });
   }
   function rerender() { route({ keepScroll: true }); }
+
+  /* ---------- Genogram Plus (only when FREEMIUM; see the top of this file and native/js/native.js) ----------
+     Free: the index person, parents, siblings, partners (current and former), children and grandparents; the basic
+     symbols; married / separated / divorced; close, distant, conflictual and cut-off lines; Save picture with a small
+     “Made with Genogram” line. Plus opens everything else. Locked choices stay visible and say “Plus”; a value that is
+     already in a genogram (a sample, a shared file) is kept and drawn, only changing it to a locked value is blocked.
+     Backups, the passcode lock, the guide and Tagalog are always free. */
+  var FREE_ROLES = ['father', 'mother', 'sib', 'spouse', 'exsp', 'child', 'pgf', 'pgm', 'mgf', 'mgm'];
+  var FREE_COUPLE = ['', 'Married', 'Separated', 'Divorce'];
+  var FREE_LINKS = ['Close', 'Distant', 'Conflictual', 'Cut off / estranged'];
+  function plusOn() { return !FREEMIUM || !!(window.GenoNative && window.GenoNative.plus); }
+  function plusRel(v) { return !!v && FREE_ROLES.indexOf(G.relInfo(v).role) < 0; }
+  function plusCouple(v) { return FREE_COUPLE.indexOf(String(v || '')) < 0; }
+  function plusLink(v) { return !!v && FREE_LINKS.indexOf(v) < 0; }
+  function anyValue(v) { return !!v; }
+  function lockAttr() { return plusOn() ? '' : ' data-plus="1"'; }            // a button only Plus can use
+  function lockRO() { return plusOn() ? '' : ' readonly data-plus="1"'; }     // a text box only Plus can change
+  function plusOpts(html, locked) {   // marks the <option>s only Plus can choose; the one already chosen stays as it is
+    if (plusOn()) return html;
+    return html.replace(/<option value="([^"]*)"( selected)?>([^<]*)<\/option>/g, function (all, v, sel, lab) {
+      var val = v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      return !sel && locked(val) ? '<option value="' + v + '" data-plus="1">' + lab + ' · Plus</option>' : all;
+    });
+  }
+  function plusListHTML() {
+    return '<ul class="plus-list">' + [
+      tx('Every relative: great-grandparents, step-parents, half-siblings, aunts and uncles, cousins, in-laws, grandchildren, pets and others in the household'),
+      tx('Every symbol: twins, adoption and foster care, pregnancy and losses, gender identity, medical illness, years of birth and death'),
+      tx('All 25 kinds of couple and all 13 relationship lines'),
+      tx('Move people, outline the household and add notes under the genogram'),
+      tx('Save PDF, Share file, and pictures without the “Made with Genogram” line')
+    ].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  }
+  function showPlus() {
+    if (plusOn() || document.getElementById('plus-sheet')) return;
+    var N = window.GenoNative || {}, back = document.activeElement;
+    var el = document.createElement('div'); el.id = 'plus-sheet'; el.className = 'plus-sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'plus-h');
+    el.innerHTML = '<div class="plus-sheet__box"><p class="plus-sheet__kicker">' + esc(tx('This is part of')) + '</p><h2 id="plus-h">Genogram Plus</h2>' +
+      '<p>' + esc(tx('One payment opens every part of the app, for good, on every phone signed in to the same store account.')) + '</p>' + plusListHTML() +
+      '<p class="hint">' + esc(tx('Always free: backups, the passcode lock, the guide and Tagalog.')) + '</p>' +
+      '<p class="plus-sheet__acts"><button type="button" class="btn btn--solid" data-plus-act="buy">' + esc(N.plusPrice ? txf('Unlock for {price}', { price: N.plusPrice }) : tx('Unlock Genogram Plus')) + '</button>' +
+      '<button type="button" class="btn" data-plus-act="restore">' + esc(tx('Restore purchase')) + '</button><button type="button" class="link-btn" data-plus-act="close">' + esc(tx('Not now')) + '</button></p>' +
+      '<p class="status" id="plus-status" role="status" aria-live="polite"></p></div>';
+    document.body.appendChild(el);
+    var st = el.querySelector('#plus-status'), busy = false;
+    var close = function () { el.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) try { back.focus({ preventScroll: true }); } catch (e) {} };
+    var onKey = function (e) { if (e.key === 'Escape') close(); };
+    var done = function () { st.textContent = tx('Thank you! Genogram Plus is on.'); setTimeout(function () { close(); rerender(); }, 1200); };
+    document.addEventListener('keydown', onKey);
+    el.addEventListener('click', function (e) {
+      if (e.target === el) { close(); return; }
+      var b = e.target.closest('[data-plus-act]'); if (!b || busy) return;
+      var a = b.getAttribute('data-plus-act');
+      if (a === 'close') { close(); return; }
+      if (!N.buyPlus) { st.textContent = tx('The store cannot be reached right now. Try again later.'); return; }
+      busy = true; st.textContent = tx('Opening the store…');
+      var p = a === 'buy' ? N.buyPlus() : N.restorePlus().then(function (o) { return o ? 'ok' : 'none'; });
+      p.then(function (r) {
+        busy = false;
+        if (r === 'ok') done();
+        else st.textContent = r === 'pending' ? tx('The payment is not finished yet. Plus turns on by itself once it goes through.') : r === 'none' ? tx('No earlier purchase was found for this store account.') : tx('The purchase was not completed.');
+      }, function () { busy = false; st.textContent = tx('The purchase was not completed.'); });
+    });
+    setTimeout(function () { var f = el.querySelector('[data-plus-act="buy"]'); if (f) f.focus(); }, 30);
+  }
+  function plusCard() {   // About page, free app only
+    if (plusOn()) return '<p><strong>' + esc(tx('Genogram Plus is on.')) + '</strong> ' + esc(tx('Thank you for supporting the app.')) + '</p>';
+    return '<p>' + esc(tx('You are using the free version. Genogram Plus, a one-time purchase, adds:')) + '</p>' + plusListHTML() +
+      '<p class="lockcard__acts"><button type="button" class="btn btn--solid" data-act="plus">' + esc(tx('See Genogram Plus')) + '</button><button type="button" class="btn" data-act="plus-restore">' + esc(tx('Restore purchase')) + '</button></p><p class="status" id="plus-about-status" role="status" aria-live="polite"></p>';
+  }
+  if (FREEMIUM) {
+    document.addEventListener('click', function (e) {   // anything marked data-plus opens the Plus card instead of acting
+      if (plusOn()) return;
+      var p = e.target.closest ? e.target.closest('[data-plus]') : null;
+      if (!p || p.tagName === 'OPTION' || !main.contains(p)) return;
+      e.preventDefault(); e.stopPropagation(); if (p.blur) p.blur(); showPlus();
+    }, true);
+    window.addEventListener('genoplus', function () { if (!document.getElementById('plus-sheet')) rerender(); });
+  }
   function say(msg) { var el = document.getElementById('ed-status'); if (el) el.textContent = msg || ''; }
   function memberById(c, id) { for (var i = 0; i < c.family.length; i++) if (c.family[i].id === id) return c.family[i]; return null; }
 
@@ -1026,6 +1109,8 @@
   main.addEventListener('input', function (e) {
     var el = e.target, c = curChart(); if (!c || !el.getAttribute) return;
     var k = el.getAttribute('data-k'); if (!k) return;
+    if (el.tagName === 'SELECT' && !plusOn()) { var so = el.options[el.selectedIndex]; if (so && so.getAttribute('data-plus')) { rerender(); showPlus(); return; } }
+    if (el.readOnly) return;
     if (el !== typingEl || el.tagName === 'SELECT') { snap(c); typingEl = el; }   // one undo step per field visit
     if (el.getAttribute('data-c')) { c[k] = el.value; touch(c); if (k === 'title') rebuildIndex(); return; }
     if (el.getAttribute('data-m')) {
@@ -1053,6 +1138,11 @@
     if (act === 'intro-new' || act === 'intro-sample') { store.set('introSeen', true); var ic = addChart(act === 'intro-new' ? blankChart(tx('Family genogram')) : sampleChart()); location.hash = '#/chart/' + ic.id + (act === 'intro-new' ? '' : '/view'); return; }
     if (act === 'bk-later') { store.set('bkSnooze', new Date().toISOString()); rerender(); return; }
     if (act === 'bk-now') { var be = document.getElementById('bk-export'); if (be) { be.scrollIntoView({ block: 'center' }); be.click(); } rerender(); return; }
+    if (act === 'plus') { showPlus(); return; }
+    if (act === 'plus-restore') { var ps = document.getElementById('plus-about-status'), PN = window.GenoNative || {};
+      if (!PN.restorePlus) { if (ps) ps.textContent = tx('The store cannot be reached right now. Try again later.'); return; }
+      if (ps) ps.textContent = tx('Opening the store…');
+      PN.restorePlus().then(function (o) { if (o) rerender(); else if (ps) ps.textContent = tx('No earlier purchase was found for this store account.'); }); return; }
     if (act === 'sample-n') { var sn = addChart(sampleChart(+b.getAttribute('data-n') || 0)); location.hash = '#/chart/' + sn.id + '/view'; return; }
     if (act === 'dup') { var src = getChart(id); if (!src) return; var cp = JSON.parse(JSON.stringify(src)); cp.id = uid('c'); cp.title = (src.title || 'Family genogram') + ' (copy)'; cp.created = cp.updated = new Date().toISOString(); addChart(cp); rerender(); return; }
     if (act === 'del') { var dc = getChart(id); if (!dc) return; var at0 = DB.order.indexOf(id); removeChart(id); rerender();
@@ -1078,7 +1168,7 @@
     if (act === 'movemode') { moveMode = !moveMode; rerender(); return; }
     if (act === 'resetpos' && c) { snap(c); c.pos = {}; touch(c); rerender(); return; }
     if (act === 'png' || act === 'pdf') { exportChart(c, act); return; }
-    if (act === 'sharefile') { shareChart(c); return; }
+    if (act === 'sharefile') { if (plusOn()) shareChart(c); else showPlus(); return; }
   });
 
   /* ---------- Saving the genogram as a picture or a PDF (made on the device) ---------- */
@@ -1119,9 +1209,18 @@
     var url = URL.createObjectURL(new Blob([bytes], { type: type })), a = document.createElement('a');
     a.href = url; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); say(done);
   }
+  function markCanvas(cv) {   // free app: a small “Made with Genogram” line under the picture
+    var h = Math.max(30, Math.round(cv.width * 0.022)), out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height + h;
+    var g = out.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, out.width, out.height); g.drawImage(cv, 0, 0);
+    g.fillStyle = '#5E7177'; g.font = '600 ' + Math.round(h * 0.48) + 'px Figtree, system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.fillText(tx('Made with Genogram'), out.width - Math.round(h * 0.7), cv.height + Math.round(h * 0.45));
+    return out;
+  }
   function exportChart(c, kind) {
+    if (kind === 'pdf' && !plusOn()) { showPlus(); return; }
     say(tx('Preparing…'));
     renderCanvas(c).then(function (cv) {
+      if (!plusOn()) cv = markCanvas(cv);
       if (kind === 'png') return canvasBytes(cv, 'image/png').then(function (b) { deliver(b, fileBase(c) + '.png', 'image/png', txf('Picture saved: {file}', { file: fileBase(c) + '.png' })); });
       return canvasBytes(cv, 'image/jpeg', 0.93).then(function (b) { deliver(pdfFromJpeg(b, cv.width, cv.height, c.title), fileBase(c) + '.pdf', 'application/pdf', txf('PDF saved: {file}', { file: fileBase(c) + '.pdf' })); });
     }).catch(function () { say(tx('The genogram could not be saved. Try “Save picture”, or a smaller family.')); });
@@ -1372,13 +1471,14 @@
     ['Files you choose to save', 'A picture, a PDF, a shared genogram file or a backup file is made on this device and goes only where you send it. These files are not encrypted: treat them like any other patient document.'],
     ['Protecting the people on the chart', 'Use initials or an alias, or turn on “Initials only”. Follow your hospital’s rules on patient information. The optional passcode keeps the app closed on a shared device; it does not encrypt what is saved.'],
     ['Face and fingerprint unlock', 'If the passcode lock is on, the app can open with your phone’s face or fingerprint unlock. Your phone does this check itself: the app never sees or keeps any face or fingerprint data.'],
+    ['Genogram Plus', 'The upgrade is bought through your phone’s store, which handles the payment. The app only asks the store whether your account owns Genogram Plus and keeps that yes or no on this phone. It never sees your payment details.', 'plus'],
     ['Removing your data', 'Delete a genogram from the home screen, or delete the app to remove everything. Because nothing is kept anywhere else, deleted genograms cannot be recovered without a backup file.'],
     ['Questions', 'Write to isaymotion@gmail.com.']
   ];
   TITLES.privacy = 'Privacy';
   VIEWS.privacy = function () {
     return '<div class="wrap page"><header class="page__head"><h1>' + esc(tx('Privacy')) + '</h1><p>' + esc(tx('In short: your genograms stay on your device.')) + '</p></header>' +
-      (window.Capacitor ? PRIVACY_APP : PRIVACY).map(function (g) { return '<div class="row row--static"><span><h3>' + esc(tx(g[0])) + '</h3><p>' + esc(tx(g[1])) + '</p></span><span></span></div>'; }).join('') + '</div>';
+      (window.Capacitor ? PRIVACY_APP : PRIVACY).filter(function (g) { return g[2] !== 'plus' || FREEMIUM; }).map(function (g) { return '<div class="row row--static"><span><h3>' + esc(tx(g[0])) + '</h3><p>' + esc(tx(g[1])) + '</p></span><span></span></div>'; }).join('') + '</div>';
   };
   TITLES.guide = 'How to use';
   VIEWS.guide = function () {
