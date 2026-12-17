@@ -84,7 +84,7 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 ## 6. Status (2026-12-17)
 | Item | State |
 |---|---|
-| App features 1.0 to 1.9.0 | done (see `data/changelog.js` on `store`); 1.9.0 = Genogram Plus on Android |
+| App features 1.0 to 1.9.1 | done (see `data/changelog.js` on `store`); 1.9.0 = Genogram Plus on Android; 1.9.1 = review code |
 | PsychInterview genogram in step | yes (checked on v50) |
 | Landing page on `main`, web app retired | done 2026-11-25 |
 | Icons (option C), splash, listing text, screenshots, privacy page | done |
@@ -94,7 +94,7 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 | Google Play account, upload key, Play upload | working; signed draft in closed testing 2026-11-26 |
 | Save PDF / picture / Share / Face ID in the phone app | fixed 2026-11-26 |
 | Her test on a real iPhone/iPad (TestFlight), incl. “Move people” | build 7 on iPad 2026-12-17: Save PDF, Save picture, Share file, passcode + Face/Touch ID, Move people all OK. iPhone not tried (same build) |
-| Play closed test running (12+ testers opted in, 14 days) | Group genogram-testers@googlegroups.com made 2026-12-17; 4 invited; testers tab to re-check; draft not yet sent for review (Dashboard setup in progress, step 4); 14-day clock not started |
+| Play closed test running (12+ testers opted in, 14 days) | Group genogram-testers@googlegroups.com made 2026-12-17; 4 invited; testers tab set and saved; release 1.9.1 sent for review 2026-12-17 18:49; 14-day clock not started |
 | Play payout bank | added by her 2026-12-17 (watch for a test deposit) |
 | App Store submission / review | 1.8.1 (build 5) rejected 2026-12-17 (2.3.10). **1.8.2 (build 7) resubmitted 2026-12-17 16:43, Waiting for Review**; reply sent to App Review; release set to automatic after approval. First version, so App Store Connect has no “What's New” field |
 | Play closed test release | **1.9.1 (11014) submitted for review 2026-12-17 18:49** with everything else (15 changes). Release notes: “First test version of Genogram for Android: free core features, plus the one-time Genogram Plus upgrade.” |
