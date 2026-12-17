@@ -1,10 +1,10 @@
-# Genogram: handoff (updated 2026-12-17: app 1.8.1 on both stores' test tracks; store status to confirm with her)
+# Genogram: handoff (updated 2026-12-17 16:00: Apple rejected 1.8.1 (2.3.10, Google Play mention); 1.8.2 fixes it, build 7 uploaded; resubmission and store status in progress with her)
 
 ## 1. Project and audience
 - Family genogram maker for psychiatry residents and nurses, now sold as a phone app (App Store and Google Play, free). Owner: Ma. Isabella P. Navarro, MD (GitHub `isaymotion`). She does not code: explain plainly, one step at a time, short replies (often on her phone).
 - Repo `isaymotion/genogram` (public). Branches:
   - `main` = **landing page only** (since 2026-11-25, `c991881`, PR #2): `index.html`, `privacy.html` (store privacy URL https://isaymotion.github.io/genogram/privacy.html), `sw.js` that retires the old offline web app (visitors with saved genograms get a button that downloads them as an app backup), `fonts/`, `icons/`. GitHub Pages publishes it.
-  - `store` = **the app** (root: `index.html css js data fonts icons sw.js`) + `native/` (Capacitor 8 wrapper) + `.github/workflows/{android,ios,ios-listing}.yml`. HEAD `a0a20e3` (2026-11-26). **Never merge `main` into `store`** (it would delete the app).
+  - `store` = **the app** (root: `index.html css js data fonts icons sw.js`) + `native/` (Capacitor 8 wrapper) + `.github/workflows/{android,ios,ios-listing}.yml`. HEAD 1.8.2 + iOS certificate cleanup (2026-12-17). **Never merge `main` into `store`** (it would delete the app).
   - `dev-tools` = this file and the test tools; never published.
   - Old feature branches (`ios-cloud-build`, `ios-listing`, `listing-keep-name`, `claude/play-upload`, `fix-save`, `landing-page`) are merged; ignore them.
 - Sister app: PsychInterview, `isaymotion/case-psychinterview` (main `8beee9d`, v50, 2026-12-17). It carries the same genogram drawing code (still in step).
@@ -20,6 +20,7 @@
 - She prefers subagents for simpler work; design, clinical content and final review stay with the main session.
 - Tagalog is a draft until she reviews it; the chart itself stays English.
 - Existing genograms must draw exactly the same (`regress.js`).
+- **Store wording rule (her standing instruction, all her apps):** the iOS build must never mention Google Play / Android; the Android build must never mention Apple, App Store, iOS, iPhone, iPad, Face ID, Touch ID. In-app text stays neutral ("phone app", "face or fingerprint"). `native/build-web.js ios|android` removes Apple web tags (apple-* meta, apple-touch-icon, `-apple-system`) and FAILS the build on banned words in `www` (skips Capacitor's own `js/capacitor.js`). Store listings: the Play description uses its own passcode line (see `listing.md`).
 - App ID `com.isaymotion.genogram` on both stores (permanent). Seller: her legal name, Ma. Isabella Pamintuan Navarro (Apple individual account, Philippines).
 
 ## 3. Architecture and data
@@ -32,7 +33,7 @@
 - **Phone app (`native/`):** `build-web.js` copies the app into `native/www`, bundles Capacitor's runtime `js/capacitor.js` (fix of 2026-11-26: without it Save PDF / Save picture / Share file / Face ID did nothing) and `js/native.js`, which mirrors `g:v1:` storage into Capacitor Preferences, provides `window.GenoNative = {bio, save(data,name), bioCheck(reason)}` and then loads the app scripts. `app.js` uses `GenoNative` only when present; `PRIVACY_APP` and `backup.textApp` give phone wording when `window.Capacitor`.
 - Icons: “option C” (genogram symbols on teal, 2026-11-25): `icons/icon-source.png` (1024) and `icons/icon-glyph.png`; `native/make-assets.py` makes every icon, splash and the Play feature graphic (background `#165F66`).
 - Store text: `native/store/listing.md` (all fields), `native/store/fastlane/metadata/` (uploaded by `ios-listing.yml`; no `name.txt` because “Genogram” is taken on the App Store, so the name is whatever she set in App Store Connect). Screenshots `native/store/screenshots/{iphone-6.9,ipad-13,android-phone}/1..6.png`, `play-icon-512.png`, `play-feature-1024x500.png`.
-- Workflows on `store`: `android.yml` (build, checks app ID / API 36 / bundled files; signs with the upload key and sends the .aab to Play track `alpha` = closed testing as a **draft**; versionCode = 11000 + run number), `ios.yml` (Mac runner, automatic signing via API key, uploads to App Store Connect / TestFlight; build number = run number; last upload build 5 on 2026-11-26), `ios-listing.yml` (listing text + screenshots, no build). Secrets set in the repo: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`, `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON`. Xcode on her Mac is no longer needed.
+- Workflows on `store`: `android.yml` (build, checks app ID / API 36 / bundled files; signs with the upload key and sends the .aab to Play track `alpha` = closed testing as a **draft**; versionCode = 11000 + run number), `ios.yml` (Mac runner, automatic signing via API key, uploads to App Store Connect / TestFlight; build number = run number; build 7 = 1.8.2 uploaded 2026-12-17. `native/ci/clean_dev_certs.py` deletes "Apple Development: Created via API" certificates before and after each run, because every fresh Mac made a new one and Apple's limit was hit on 2026-12-17; approved by her), `ios-listing.yml` (listing text + screenshots, no build). Secrets set in the repo: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`, `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON`. Xcode on her Mac is no longer needed.
 
 ## 4. Recipe for one release
 1. Restore tools, run the baseline (section 5) on a fresh `store` checkout.
@@ -66,7 +67,7 @@ node $T/regress_random.js /tmp/old-engine.js js/genogram-engine.js  # different:
 python3 ../genogram-dt/tools/sync_engine.py $P --check              # In step
 python3 <isaymotion-app-design skill>/scripts/check_design.py .     # PASS
 python3 <skill>/scripts/check_sw.py $P                              # PASS
-cd native && npm ci && node build-web.js && python3 -I ../../genogram-dt/tools/tests/t_native.py "$PWD/www"   # 11 of 11
+cd native && npm ci && node build-web.js android && node build-web.js ios && python3 -I ../../genogram-dt/tools/tests/t_native.py "$PWD/www"   # 11 of 11
 # screenshots: python3 -I ../genogram-dt/tools/store/shots.py <store checkout> /tmp/shots
 # CI: gh run list --repo isaymotion/genogram --limit 10 ; gh run view <id> --log   (artifacts cannot be downloaded here)
 # PsychInterview's own tests: worktree of its dev-tools, bash tools/tests/run_all.sh <app>
@@ -81,13 +82,14 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 | Landing page on `main`, web app retired | done 2026-11-25 |
 | Icons (option C), splash, listing text, screenshots, privacy page | done |
 | Apple Developer account | active since 2026-11-24 |
-| iOS cloud build + TestFlight upload | working; build 5 uploaded 2026-11-26 |
+| iOS cloud build + TestFlight upload | working; build 7 (1.8.2) uploaded 2026-12-17 |
 | App Store listing upload | working (name set by her in App Store Connect) |
 | Google Play account, upload key, Play upload | working; signed draft in closed testing 2026-11-26 |
 | Save PDF / picture / Share / Face ID in the phone app | fixed 2026-11-26 |
 | Her test on a real iPhone/iPad (TestFlight), incl. “Move people” | unknown: ask |
 | Play closed test running (12+ testers opted in, 14 days) | unknown: ask (start date decides the earliest public release) |
-| App Store submission / review | unknown: ask |
+| App Store submission / review | 1.8.1 (build 5) submitted 2026-11-26, REJECTED 2026-12-17 (2.3.10: Google Play named in What's new). Fixed in 1.8.2: change the version number in App Store Connect to 1.8.2, attach build 7, reply to App Review, resubmit |
+| Play draft | 1.8.2 drafts in closed testing 2026-12-17 (two runs; roll out the newest) |
 | Play listing, data safety, content rating, production access | unknown: ask |
 | Her Tagalog review | not done as far as known |
 
@@ -113,6 +115,9 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 - Tapping a symbol: `pzUp` finds the person from layout coordinates (SVG hit targets are covered).
 - PsychInterview redraws 250 ms after a change: wait 600 ms in tests.
 - Store screenshots: `shots.py` scrolls `#canvas` under the top bar on phones; Android shots are 1080x2160.
+- Apple reviews the What's new page: never name a store or platform in app text (see rule in section 2).
+- iOS SDK warning: from April 2027 uploads need the iOS 27 SDK; `ios.yml` picks the newest Xcode on the runner, check the runner image then.
+- `make_couple_chart.js` now loads the engine from the current folder (run tests from the `store` checkout).
 - Apple enrollment: the “unknown error” came from a US-store Apple Account; moving it to the Philippines store fixed it.
 
 ## 9. Files to re-attach
