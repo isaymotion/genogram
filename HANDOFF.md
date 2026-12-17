@@ -95,7 +95,7 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 | App Store submission / review | 1.8.1 (build 5) rejected 2026-12-17 (2.3.10). **1.8.2 (build 7) resubmitted 2026-12-17 16:43, Waiting for Review**; reply sent to App Review; release set to automatic after approval. First version, so App Store Connect has no “What's New” field |
 | Play draft | 1.9.0 draft (free + Plus) from the 2026-12-17 17:00 run: roll out the NEWEST draft only |
 | Play listing, data safety, content rating, production access | unknown: ask. Play price must be **Free**; in-app product `genogram_plus` must be created (needs a payments/merchant profile). `listing.md` has the Play-only GENOGRAM PLUS paragraph |
-| Privacy page on `main` (Plus paragraph) | written but NOT pushed: auto mode blocked the push to `main` (public site) on 2026-12-17; needs her OK. Text: new section “Genogram Plus (Android app)”, effective date 17 December 2026, “no network requests” sentence qualified |
+| Privacy page on `main` (Plus paragraph) | published 2026-12-17 (`b98c67e`, her OK): section “Genogram Plus (Android app)”, effective 17 December 2026 |
 | Her Tagalog review | not done as far as known |
 
 ## 7. Next steps
@@ -123,7 +123,7 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 - Store screenshots: `shots.py` scrolls `#canvas` under the top bar on phones; Android shots are 1080x2160.
 - Resubmitting after a rejection: change the version number and build on the version page, Save, reply under App Review, then version page > **Update Review**, then **Resubmit to App Review** on the submission page (greyed until Update Review).
 - A purchase can only be tested on a real Android phone from the Play Store (closed test) with the product active; in tests here the plugin is mocked (t_190). If “Unlock” says the store cannot be reached, the product ID or the Play setup is the first suspect.
-- Auto mode refused pushes that touch `main` (the public website) and a combined `checkout -B` + push; push `store` alone with `git push origin HEAD:store` from the worktree.
+- Auto mode refuses a push to `main` (the public website) until she approves it in chat, and a combined `checkout -B` + push; push `store` alone with `git push origin HEAD:store` from the worktree.
 - Apple reviews the What's new page: never name a store or platform in app text (see rule in section 2).
 - iOS SDK warning: from April 2027 uploads need the iOS 27 SDK; `ios.yml` picks the newest Xcode on the runner, check the runner image then.
 - `make_couple_chart.js` now loads the engine from the current folder (run tests from the `store` checkout).
