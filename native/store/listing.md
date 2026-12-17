@@ -30,7 +30,9 @@ Draw a clear three-generation family genogram in minutes, with standard symbols 
 
 Draw clear family genograms in minutes, with standard symbols. Private, offline.
 
-## Description [4000] (same text for both stores)
+## Description [4000] (same text for both stores, except one line: see PRIVATE BY DESIGN)
+
+Store rule: the App Store text must never mention Google Play or Android, and the Google Play text must never mention Apple, the App Store, iPhone, iPad, Face ID or Touch ID.
 
 Genogram helps psychiatry residents, nurses, psychologists, social workers and students draw a clear family genogram in minutes.
 
@@ -63,7 +65,8 @@ PRIVATE BY DESIGN
 • No account, no sign-in, no ads, no tracking
 • Works without the internet
 • Your genograms are saved only on your phone or tablet
-• Optional passcode lock with Face ID, Touch ID or fingerprint
+• Optional passcode lock with Face ID, Touch ID or fingerprint   ← App Store
+• Optional passcode lock with fingerprint or face unlock   ← Google Play (use this line instead)
 • Back up to a file and restore on another device
 • Share one genogram as a file with a colleague
 

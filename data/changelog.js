@@ -4,19 +4,27 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.8.2',
+    date: '2026-12-17',
+    title: "Wording fixes in the phone app",
+    items: [
+      { type: 'correction', text: "The phone app’s wording now describes only the app itself, and the face or fingerprint unlock is named the same way on every phone." }
+    ]
+  },
+  {
     version: '1.8.1',
     date: '2026-11-23',
     title: "Accurate privacy wording in the phone app",
     items: [
-      { type: 'update', text: "In the App Store and Google Play version, the Privacy page, the backup reminder and the backup box now describe the app’s own storage and Face ID instead of a web browser. Nothing changes on the website." }
+      { type: 'update', text: "In the phone app, the Privacy page, the backup reminder and the backup box now describe the app’s own storage and face or fingerprint unlock instead of a web browser. Nothing changes on the website." }
     ]
   },
   {
     version: '1.8.0',
     date: '2026-11-23',
-    title: "Ready for the App Store and Google Play",
+    title: "Ready for phones and tablets",
     items: [
-      { type: 'update', text: "Groundwork for the phone version in the App Store and Google Play: there, saving a picture, PDF, file or backup opens the phone's share sheet, and the passcode lock can also open with Face ID or fingerprint. Nothing changes on this website." }
+      { type: 'update', text: "Groundwork for the phone app: there, saving a picture, PDF, file or backup opens the phone's share sheet, and the passcode lock can also open with your face or fingerprint. Nothing changes on this website." }
     ]
   },
   {

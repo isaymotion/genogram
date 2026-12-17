@@ -1,8 +1,8 @@
-/* Phone (App Store / Google Play) version only. Copied into www/ by build-web.js; never on the website.
+/* Phone app only. Copied into www/ by build-web.js; never on the website.
    1. Keeps a copy of every saved item (keys starting "g:v1:") in the phone's own app storage (Capacitor Preferences),
       because the phone may clear a web view's storage when space runs low. If the web view's copy is gone, it is restored.
    2. window.GenoNative.save(): writes a picture, PDF, genogram file or backup to the cache and opens the native share sheet.
-   3. window.GenoNative.bio / bioCheck(): Face ID, Touch ID or fingerprint for the passcode lock.
+   3. window.GenoNative.bio / bioCheck(): face or fingerprint unlock for the passcode lock.
    Then it loads the app's own scripts (window.GENO_SCRIPTS) in order. */
 (function () {
   'use strict';

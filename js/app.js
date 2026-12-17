@@ -513,7 +513,7 @@
   function lockCard() {
     var note = '<p class="hint">' + esc(tx('The lock keeps the app closed to someone who picks up this phone or computer. It does not encrypt what is saved, and a forgotten passcode cannot be recovered: export a backup first.')) + '</p>';
     if (!lockOK) return '<p>' + esc(tx('The passcode lock needs a newer browser and a secure (https) page.')) + '</p>';
-    var bioNote = window.GenoNative && window.GenoNative.bio ? ' ' + esc(tx('On this phone you can also unlock with Face ID or fingerprint.')) : '';
+    var bioNote = window.GenoNative && window.GenoNative.bio ? ' ' + esc(tx('On this phone you can also unlock with your face or fingerprint.')) : '';
     if (LOCK) return '<p><strong>' + esc(tx('Passcode lock is on.')) + '</strong> ' + esc(tx('The app asks for the passcode when it opens, and after two minutes in the background.')) + bioNote + '</p>' +
       '<div class="flds">' + field(tx('Current passcode'), '<input type="password" id="lk-cur" inputmode="numeric" autocomplete="off" maxlength="12">', 'w2') + '</div>' +
       '<p class="lockcard__acts"><button type="button" class="btn" data-lock="now">' + esc(tx('Lock now')) + '</button><button type="button" class="btn" data-lock="off">' + esc(tx('Turn off the lock')) + '</button></p><p class="status" id="lk-status" role="status" aria-live="polite"></p>' + note;
@@ -528,13 +528,13 @@
     var el = document.createElement('div'); el.id = 'lockscreen'; el.className = 'lockscreen'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'lock-h');
     el.innerHTML = '<form class="lockscreen__box" autocomplete="off"><img src="icons/icon-192.png" alt="" width="64" height="64"><h1 id="lock-h">' + esc(txf('{app} is locked', { app: APP_NAME })) + '</h1>' +
       '<label class="fld"><span>' + esc(tx('Passcode')) + '</span><input type="password" id="lock-in" inputmode="numeric" autocomplete="off" maxlength="12"></label>' +
-      '<button type="submit" class="btn btn--solid">' + esc(tx('Unlock')) + '</button>' + (window.GenoNative && window.GenoNative.bio ? ' <button type="button" class="btn" id="lock-bio">' + esc(tx('Unlock with Face ID or fingerprint')) + '</button>' : '') + '<p class="status" id="lock-status" role="status" aria-live="polite"></p>' +
+      '<button type="submit" class="btn btn--solid">' + esc(tx('Unlock')) + '</button>' + (window.GenoNative && window.GenoNative.bio ? ' <button type="button" class="btn" id="lock-bio">' + esc(tx('Unlock with face or fingerprint')) + '</button>' : '') + '<p class="status" id="lock-status" role="status" aria-live="polite"></p>' +
       '<details class="lockscreen__forgot"><summary>' + esc(tx('Forgot the passcode?')) + '</summary><p>' + esc(tx('The passcode cannot be recovered. You can erase the genograms saved in this app on this device and start again. If you exported a backup, you can import it afterwards.')) + '</p>' +
       '<button type="button" class="btn" id="lock-erase">' + esc(tx('Erase the genograms and remove the lock')) + '</button></details></form>';
     document.body.appendChild(el);
     var input = el.querySelector('#lock-in'), status = el.querySelector('#lock-status'), bio = el.querySelector('#lock-bio');
     var unlocked = function () { lockFails = 0; el.remove(); document.documentElement.classList.remove('locked'); route({ keepScroll: true }); };
-    if (bio) {   // store (phone) version only: the phone's own Face ID, Touch ID or fingerprint check
+    if (bio) {   // phone app only: the phone's own face or fingerprint check
       var askBio = function () { window.GenoNative.bioCheck(tx('Unlock the app')).then(function (ok) { if (ok) unlocked(); }, function () {}); };
       bio.addEventListener('click', askBio); setTimeout(askBio, 300);
     } else setTimeout(function () { input.focus(); }, 30);
@@ -1085,7 +1085,7 @@
   function fileBase(c) { return (String(c.title || 'Genogram').replace(/[^\w\- ]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 50) || 'Genogram') + '_' + new Date().toISOString().slice(0, 10); }
   function renderCanvas(c) {
     var L = layoutOf(c, true); if (!L) return Promise.reject(new Error('empty'));
-    var unit = Math.min(110, Math.floor(Math.sqrt(15000000 / (L.w * L.h))));   // iPhone canvases have a size limit
+    var unit = Math.min(110, Math.floor(Math.sqrt(15000000 / (L.w * L.h))));   // phone canvases have a size limit
     var svg = G.svg(L, unit), img = new Image();
     return new Promise(function (res, rej) { img.onload = res; img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }).then(function () {
       var cv = document.createElement('canvas'); cv.width = Math.round(L.w * unit); cv.height = Math.round(L.h * unit);
@@ -1353,7 +1353,7 @@
     ['Many people in one symbol', 'Type a number in “Number of people” to let one symbol stand for several people, such as 5 former partners or 7 children. Each person has room for four partners on the chart (the third and fourth are joined by a line that goes over the top), so this is the way to show more.'],
     ['Relationship lines', 'In step 2, pick two people and how they relate. Lines between generations start under the older person’s label so they do not run through the words.'],
     ['Tap, zoom and undo', 'On the chart, tap a person to open their card. Pinch, or use + and −, to zoom in, then drag to move around; Fit shows the whole chart again. While editing, Undo takes back the last change, one step at a time. A deleted genogram can be brought back from the message that appears.'],
-    ['Save and share', 'In step 3, Save picture makes a PNG and Save PDF makes a one-page A4 PDF. Share file saves that one genogram as a file: a colleague opens it with “Open a genogram file” on the home page, and PsychInterview can open it in its Family section. On an installed iPhone or iPad app the share sheet opens so you can save to Files or send it.'],
+    ['Save and share', 'In step 3, Save picture makes a PNG and Save PDF makes a one-page A4 PDF. Share file saves that one genogram as a file: a colleague opens it with “Open a genogram file” on the home page, and PsychInterview can open it in its Family section. In the phone app the share sheet opens so you can save the file or send it.'],
     ['Privacy', 'Everything stays on this device. Nothing is sent to a server. Use initials or an alias, or turn on “Initials only” above the chart to shorten every name on it. A passcode lock is under About. Use Export backup in the footer to move your genograms to another device.']
   ];
   /* ---------- Privacy: what the app keeps and where ---------- */
@@ -1365,13 +1365,13 @@
     ['Removing your data', 'Delete a genogram from the home screen, or clear this site’s data in the browser settings to remove everything. Because nothing is kept anywhere else, deleted genograms cannot be recovered without a backup file.'],
     ['Questions', 'Write to isaymotion@gmail.com.']
   ];
-  /* The App Store / Google Play version (window.Capacitor) keeps data in the app, not in a browser */
+  /* The phone app (window.Capacitor) keeps data in the app, not in a browser */
   var PRIVACY_APP = [
     ['Nothing leaves this device', 'Genogram has no account, no server and no tracking. It does not collect, send or share any information, and it works without the internet.'],
     ['Where your genograms are kept', 'Everything you type is saved in the app’s own storage on this phone or tablet. Nobody else, including the maker of the app, can see it.'],
     ['Files you choose to save', 'A picture, a PDF, a shared genogram file or a backup file is made on this device and goes only where you send it. These files are not encrypted: treat them like any other patient document.'],
     ['Protecting the people on the chart', 'Use initials or an alias, or turn on “Initials only”. Follow your hospital’s rules on patient information. The optional passcode keeps the app closed on a shared device; it does not encrypt what is saved.'],
-    ['Face ID and fingerprint', 'If the passcode lock is on, the app can open with Face ID, Touch ID or your fingerprint. Your phone does this check itself: the app never sees or keeps any face or fingerprint data.'],
+    ['Face and fingerprint unlock', 'If the passcode lock is on, the app can open with your phone’s face or fingerprint unlock. Your phone does this check itself: the app never sees or keeps any face or fingerprint data.'],
     ['Removing your data', 'Delete a genogram from the home screen, or delete the app to remove everything. Because nothing is kept anywhere else, deleted genograms cannot be recovered without a backup file.'],
     ['Questions', 'Write to isaymotion@gmail.com.']
   ];

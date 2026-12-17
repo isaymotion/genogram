@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
-      - run: node build-web.js && npx cap sync android
+      - run: node build-web.js android && npx cap sync android
       - name: Prepare upload key
         env: { KEYSTORE_B64: "${{ secrets.ANDROID_KEYSTORE_B64 }}" }
         run: |
