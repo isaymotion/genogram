@@ -86,7 +86,7 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 | Landing page on `main`, web app retired | done 2026-11-25 |
 | Icons (option C), splash, listing text, screenshots, privacy page | done |
 | Apple Developer account | active since 2026-11-24 |
-| iOS cloud build + TestFlight upload | working; build 7 (1.8.2) uploaded 2026-12-17 |
+| iOS cloud build + TestFlight upload | working; build 7 (1.8.2) uploaded 2026-12-17 (the one under review); 1.9.0 build from the 17:00 run is for TestFlight only (iOS shows no change) |
 | App Store listing upload | working (name set by her in App Store Connect) |
 | Google Play account, upload key, Play upload | working; signed draft in closed testing 2026-11-26 |
 | Save PDF / picture / Share / Face ID in the phone app | fixed 2026-11-26 |
@@ -101,10 +101,10 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 ## 7. Next steps
 1. Ask whether Apple approved 1.8.2 (email from App Review). If rejected again, read the reason with her and fix on `store` (1.8.3).
 1b. **Play Console for 1.9.0 (walk her through):** Monetize with Play > Payments profile (merchant) if missing; then Monetize > Products > In-app products > Create product: ID `genogram_plus` (exact), name “Genogram Plus”, description from the Plus list, price (suggest the App Store price, USD 8.99, or her choice), Activate. App pricing stays Free. Settings > License testing: add her own and testers' Gmail addresses so they can buy Plus without being charged. Then roll out the newest closed-testing draft.
-2. **Google Play testers:** she has none (2026-12-17). Play price = Free (decided; a free Play app can never become paid, in-app purchase is fine). Her Facebook/Instagram tester post was drafted in the 2026-12-17 chat (needs the group link and opt-in link). Add testers to Settings > License testing so they can try Plus without being charged. She also needs a Google Payments merchant profile and the in-app product “Genogram Plus” (ID in `native/`, see 1.9.0). Then: create a Google Group (e.g. genogram-testers) or an email list, add it under Test and release > Closed testing > Testers, roll out the newest 1.8.2 draft, copy the opt-in link into her post. Needs 12+ testers opted in for 14 days in a row (aim for 15-20).
+2. **Google Play testers:** she has none (2026-12-17). Play price = Free (decided; a free Play app can never become paid, in-app purchase is fine). Her Facebook/Instagram tester post was drafted in the 2026-12-17 chat (needs the group link and opt-in link). Add testers to Settings > License testing so they can try Plus without being charged. She also needs a Google Payments merchant profile and the in-app product “Genogram Plus” (ID in `native/`, see 1.9.0). Then: create a Google Group (e.g. genogram-testers) or an email list, add it under Test and release > Closed testing > Testers, roll out the newest draft (1.9.0), copy the opt-in link into her post. Needs 12+ testers opted in for 14 days in a row (aim for 15-20).
 3. Then walk her through the rest of Play, one step at a time: listing text and graphics from `native/store/`, Data safety “no data collected”, content rating, target audience 18+, price, then “Apply for production” after the 14 days.
 4. If the Tagalog is still unreviewed, say so and offer English-first.
-5. Next app version if she asks for a feature: Genogram 1.9.0 (or 1.8.3 for a fix); PsychInterview v51 (only for drawing changes).
+5. Next app version if she asks for a feature: Genogram 1.10.0 (or 1.9.1 for a fix); PsychInterview v51 (only for drawing changes).
 - Ideas not built: sexual orientation marks, moving people up or down, in-laws beyond a sibling's partner, Tagalog on the chart, Tagalog search, linking from her other apps.
 
 ## 8. Pitfalls learned
