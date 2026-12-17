@@ -1,5 +1,5 @@
 # Store screenshots of Genogram. Usage: python3 -I shots.py <genogram checkout> <out dir>
-# Makes iPhone 6.9" (1320x2868), iPad 13" (2064x2752) and Android phone (1080x2160) sets.
+# Makes iPhone 6.9" (1320x2868), iPad 13" (2064x2752), Android phone (1080x2160) and Android 10" tablet (1600x2560) sets.
 import sys, os, subprocess, time
 from playwright.sync_api import sync_playwright
 app, out = sys.argv[1], sys.argv[2]
@@ -9,7 +9,7 @@ if os.path.lexists(link): os.remove(link)
 os.symlink(os.path.abspath(out), link)   # serve the raw shots for the store versions; removed at the end
 srv = subprocess.Popen([sys.executable, '-I', '-m', 'http.server', '8791', '--directory', app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 U = 'http://localhost:8791/'
-SETS = {'iphone-6.9': (440, 956, 3, True), 'ipad-13': (1032, 1376, 2, True), 'android-phone': (360, 720, 3, True)}
+SETS = {'iphone-6.9': (440, 956, 3, True), 'ipad-13': (1032, 1376, 2, True), 'android-phone': (360, 720, 3, True), 'android-tablet-10': (800, 1280, 2, True)}
 THEME = sys.argv[3] if len(sys.argv) > 3 else 'light'
 def shots(pg, name, d):
     def snap(tag): pg.wait_for_timeout(500); pg.screenshot(path=os.path.join(d, tag + '.png'))
