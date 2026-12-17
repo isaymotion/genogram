@@ -1,7 +1,7 @@
-# Genogram: handoff (updated 2026-12-17 16:05: Apple rejected 1.8.1 (2.3.10, Google Play mention); 1.8.2 fixes it, build 7 uploaded to TestFlight; next: her TestFlight test, then resubmit)
+# Genogram: handoff (updated 2026-12-17 16:50: she tested build 7 on iPad, all OK; 1.8.2 (build 7) resubmitted to Apple, Waiting for Review; next: Google Play testers (she has none yet))
 
 ## 1. Project and audience
-- Family genogram maker for psychiatry residents and nurses, now sold as a phone app (App Store and Google Play, free). Owner: Ma. Isabella P. Navarro, MD (GitHub `isaymotion`). She does not code: explain plainly, one step at a time, short replies (often on her phone).
+- Family genogram maker for psychiatry residents and nurses, now sold as a phone app (App Store and Google Play). **Price: PAID (one-time) on the App Store** (she confirmed 2026-12-17; the review notes say so). Google Play price: not yet confirmed, ask (it decides whether closed testers must buy it). Owner: Ma. Isabella P. Navarro, MD (GitHub `isaymotion`). She does not code: explain plainly, one step at a time, short replies (often on her phone).
 - Repo `isaymotion/genogram` (public). Branches:
   - `main` = **landing page only** (since 2026-11-25, `c991881`, PR #2): `index.html`, `privacy.html` (store privacy URL https://isaymotion.github.io/genogram/privacy.html), `sw.js` that retires the old offline web app (visitors with saved genograms get a button that downloads them as an app backup), `fonts/`, `icons/`. GitHub Pages publishes it.
   - `store` = **the app** (root: `index.html css js data fonts icons sw.js`) + `native/` (Capacitor 8 wrapper) + `.github/workflows/{android,ios,ios-listing}.yml`. HEAD 1.8.2 + iOS certificate cleanup (2026-12-17). **Never merge `main` into `store`** (it would delete the app).
@@ -87,19 +87,18 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 | App Store listing upload | working (name set by her in App Store Connect) |
 | Google Play account, upload key, Play upload | working; signed draft in closed testing 2026-11-26 |
 | Save PDF / picture / Share / Face ID in the phone app | fixed 2026-11-26 |
-| Her test on a real iPhone/iPad (TestFlight), incl. “Move people” | unknown: ask |
-| Play closed test running (12+ testers opted in, 14 days) | unknown: ask (start date decides the earliest public release) |
-| App Store submission / review | 1.8.1 (build 5) submitted 2026-11-26, REJECTED 2026-12-17 (2.3.10: Google Play named in What's new). Fixed in 1.8.2: change the version number in App Store Connect to 1.8.2, attach build 7, reply to App Review, resubmit |
+| Her test on a real iPhone/iPad (TestFlight), incl. “Move people” | build 7 on iPad 2026-12-17: Save PDF, Save picture, Share file, passcode + Face/Touch ID, Move people all OK. iPhone not tried (same build) |
+| Play closed test running (12+ testers opted in, 14 days) | NOT started: she has no testers yet (2026-12-17); drafting a Facebook/Instagram call for testers |
+| App Store submission / review | 1.8.1 (build 5) rejected 2026-12-17 (2.3.10). **1.8.2 (build 7) resubmitted 2026-12-17 16:43, Waiting for Review**; reply sent to App Review; release set to automatic after approval. First version, so App Store Connect has no “What's New” field |
 | Play draft | 1.8.2 drafts in closed testing 2026-12-17 (two runs; roll out the newest) |
 | Play listing, data safety, content rating, production access | unknown: ask |
 | Her Tagalog review | not done as far as known |
 
 ## 7. Next steps
-1. **First message to her (she asked to be reminded of exactly this):** "Once build 7 appears in TestFlight, can you install it on your iPhone and iPad and try Save PDF, Save picture, Share file, unlocking with Face ID, and Move people? Tell me if any of them don't work, or if you haven't been able to use TestFlight yet." She asked to be walked through TestFlight step by step: (a) App Store Connect > Genogram: Family Map > TestFlight: build 7 (1.8.2) shows "Ready to Submit"/"Missing Compliance" → answer export compliance (no encryption beyond Apple's: "None of the algorithms mentioned above"); (b) Internal Testing > + group (e.g. "Me") > add herself (her Apple Account email) > add build 7; (c) on iPhone/iPad install the TestFlight app from the App Store, open the email invite or TestFlight > Genogram > Install; (d) test: open a sample family > Save PDF and Save picture (share sheet opens) > Share file > About > turn on passcode lock > close and reopen, Face ID prompt > Move people (drag a person sideways). Fix what she reports on `store` (fix = 1.8.3).
-1b. Then resubmit to Apple: App Store Connect > Distribution > the rejected version: change version number 1.8.1 → 1.8.2, Build section: remove build 5, add build 7, Save; reply to App Review (draft: "Thank you. Version 1.8.2 (build 7) removes every mention of other platforms from the app, including the What's New page."), then Add for Review / Resubmit.
-2. Ask whether the Play closed-test draft was rolled out and testers joined, and on what date (12 must stay opted in 14 days in a row before she can apply for production).
-3. Then walk her through, one step at a time: App Store details if missing (version 1.8.2 > build 7, App Privacy “Data Not Collected”, age rating, review notes from `listing.md`, Submit); Play: listing text and graphics from `native/store/`, Data safety “no data collected”, content rating, target audience 18+, then “Apply for production” after the 14 days.
-4. If the Tagalog is still unreviewed at submission, say so and offer English-first.
+1. Ask whether Apple approved 1.8.2 (email from App Review). If rejected again, read the reason with her and fix on `store` (1.8.3).
+2. **Google Play testers:** she has none (2026-12-17). Ask first whether Genogram is paid or free on Play (Play: testers in a CLOSED test must buy a paid app; only INTERNAL testers get it free; adding testers to Settings > License testing lets them get test purchases without charge; a free Play app can never become paid later). Then: create a Google Group (e.g. genogram-testers) or an email list, add it under Test and release > Closed testing > Testers, roll out the newest 1.8.2 draft, copy the opt-in link into her post. Needs 12+ testers opted in for 14 days in a row (aim for 15-20).
+3. Then walk her through the rest of Play, one step at a time: listing text and graphics from `native/store/`, Data safety “no data collected”, content rating, target audience 18+, price, then “Apply for production” after the 14 days.
+4. If the Tagalog is still unreviewed, say so and offer English-first.
 5. Next app version if she asks for a feature: Genogram 1.9.0 (or 1.8.3 for a fix); PsychInterview v51 (only for drawing changes).
 - Ideas not built: sexual orientation marks, moving people up or down, in-laws beyond a sibling's partner, Tagalog on the chart, Tagalog search, linking from her other apps.
 
@@ -117,6 +116,7 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 - Tapping a symbol: `pzUp` finds the person from layout coordinates (SVG hit targets are covered).
 - PsychInterview redraws 250 ms after a change: wait 600 ms in tests.
 - Store screenshots: `shots.py` scrolls `#canvas` under the top bar on phones; Android shots are 1080x2160.
+- Resubmitting after a rejection: change the version number and build on the version page, Save, reply under App Review, then version page > **Update Review**, then **Resubmit to App Review** on the submission page (greyed until Update Review).
 - Apple reviews the What's new page: never name a store or platform in app text (see rule in section 2).
 - iOS SDK warning: from April 2027 uploads need the iOS 27 SDK; `ios.yml` picks the newest Xcode on the runner, check the runner image then.
 - `make_couple_chart.js` now loads the engine from the current folder (run tests from the `store` checkout).
