@@ -1,4 +1,4 @@
-# Genogram: handoff (updated 2026-12-17 16:00: Apple rejected 1.8.1 (2.3.10, Google Play mention); 1.8.2 fixes it, build 7 uploaded; resubmission and store status in progress with her)
+# Genogram: handoff (updated 2026-12-17 16:05: Apple rejected 1.8.1 (2.3.10, Google Play mention); 1.8.2 fixes it, build 7 uploaded to TestFlight; next: her TestFlight test, then resubmit)
 
 ## 1. Project and audience
 - Family genogram maker for psychiatry residents and nurses, now sold as a phone app (App Store and Google Play, free). Owner: Ma. Isabella P. Navarro, MD (GitHub `isaymotion`). She does not code: explain plainly, one step at a time, short replies (often on her phone).
@@ -72,6 +72,7 @@ cd native && npm ci && node build-web.js android && node build-web.js ios && pyt
 # CI: gh run list --repo isaymotion/genogram --limit 10 ; gh run view <id> --log   (artifacts cannot be downloaded here)
 # PsychInterview's own tests: worktree of its dev-tools, bash tools/tests/run_all.sh <app>
 ```
+All of the above in one go: `bash ../genogram-dt/tools/tests/run_all.sh genogram-store` (from the parent folder: `cd .. && bash genogram-dt/tools/tests/run_all.sh genogram-store`).
 Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`, README).
 
 ## 6. Status (2026-12-17)
@@ -94,11 +95,12 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 | Her Tagalog review | not done as far as known |
 
 ## 7. Next steps
-1. Ask her, one question at a time: did TestFlight install on her iPhone and iPad and does everything work (Save PDF, Save picture, Share file, Face ID, Move people)? Fix what she reports on `store`.
+1. **First message to her (she asked to be reminded of exactly this):** "Once build 7 appears in TestFlight, can you install it on your iPhone and iPad and try Save PDF, Save picture, Share file, unlocking with Face ID, and Move people? Tell me if any of them don't work, or if you haven't been able to use TestFlight yet." She asked to be walked through TestFlight step by step: (a) App Store Connect > Genogram: Family Map > TestFlight: build 7 (1.8.2) shows "Ready to Submit"/"Missing Compliance" → answer export compliance (no encryption beyond Apple's: "None of the algorithms mentioned above"); (b) Internal Testing > + group (e.g. "Me") > add herself (her Apple Account email) > add build 7; (c) on iPhone/iPad install the TestFlight app from the App Store, open the email invite or TestFlight > Genogram > Install; (d) test: open a sample family > Save PDF and Save picture (share sheet opens) > Share file > About > turn on passcode lock > close and reopen, Face ID prompt > Move people (drag a person sideways). Fix what she reports on `store` (fix = 1.8.3).
+1b. Then resubmit to Apple: App Store Connect > Distribution > the rejected version: change version number 1.8.1 → 1.8.2, Build section: remove build 5, add build 7, Save; reply to App Review (draft: "Thank you. Version 1.8.2 (build 7) removes every mention of other platforms from the app, including the What's New page."), then Add for Review / Resubmit.
 2. Ask whether the Play closed-test draft was rolled out and testers joined, and on what date (12 must stay opted in 14 days in a row before she can apply for production).
-3. Then walk her through, one step at a time: App Store submission (App Store Connect > the app > version 1.8.1 > add build 5 or newer, App Privacy “Data Not Collected”, age rating, review notes from `listing.md`, Submit); Play: listing text and graphics from `native/store/`, Data safety “no data collected”, content rating, target audience 18+, then “Apply for production” after the 14 days.
+3. Then walk her through, one step at a time: App Store details if missing (version 1.8.2 > build 7, App Privacy “Data Not Collected”, age rating, review notes from `listing.md`, Submit); Play: listing text and graphics from `native/store/`, Data safety “no data collected”, content rating, target audience 18+, then “Apply for production” after the 14 days.
 4. If the Tagalog is still unreviewed at submission, say so and offer English-first.
-5. Next app version if she asks for a feature: Genogram 1.9.0 (or 1.8.2 for a fix); PsychInterview v51.
+5. Next app version if she asks for a feature: Genogram 1.9.0 (or 1.8.3 for a fix); PsychInterview v51 (only for drawing changes).
 - Ideas not built: sexual orientation marks, moving people up or down, in-laws beyond a sibling's partner, Tagalog on the chart, Tagalog search, linking from her other apps.
 
 ## 8. Pitfalls learned
