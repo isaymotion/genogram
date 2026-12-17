@@ -20,7 +20,10 @@ window.Capacitor = { isNativePlatform: () => true, registerPlugin: (n) => ({
 res = []; errs = []
 def ok(name, cond): res.append((name, bool(cond))); print(('PASS ' if cond else 'FAIL ') + name)
 with sync_playwright() as p:
-    b = p.chromium.launch(); ctx = b.new_context(); ctx.add_init_script(MOCK); pg = ctx.new_page()
+    b = p.chromium.launch(); ctx = b.new_context(); ctx.add_init_script(MOCK)
+    # since 2026-11-26 build-web.js bundles Capacitor's real runtime (js/capacitor.js); it would replace the pretend phone above
+    ctx.route('**/js/capacitor.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body='/* mocked in t_native.py */'))
+    pg = ctx.new_page()
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
     pg.goto(URL); pg.wait_for_selector('[data-act="sample"]', timeout=15000)
     ok('app starts after native.js', pg.evaluate('!!window.GenoNative && !!window.Geno'))
@@ -48,7 +51,8 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(1500)
     shown = pg.evaluate("!!document.getElementById('lockscreen') || null")
     ok('lock screen gone after Face ID (auto prompt)', shown is None)
-    ctx2 = b.new_context(); ctx2.add_init_script(MOCK.replace("verifyIdentity: () => Promise.resolve()", "verifyIdentity: () => Promise.reject(new Error('no'))")); p2 = ctx2.new_page()
+    ctx2 = b.new_context(); ctx2.add_init_script(MOCK.replace("verifyIdentity: () => Promise.resolve()", "verifyIdentity: () => Promise.reject(new Error('no'))"))
+    ctx2.route('**/js/capacitor.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body='/* mocked */')); p2 = ctx2.new_page()
     p2.goto(URL); p2.wait_for_timeout(300)
     p2.evaluate("localStorage.setItem('g:v1:lock', JSON.stringify({salt:'AAAAAAAAAAAAAAAAAAAAAA==',hash:'x',iter:1000}))"); p2.reload(); p2.wait_for_timeout(1500)
     ok('failed Face ID keeps the lock, button offered', p2.evaluate("!!document.getElementById('lockscreen') && !!document.getElementById('lock-bio')"))

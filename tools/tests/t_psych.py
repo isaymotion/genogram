@@ -30,7 +30,7 @@ async def main():
         async with page.expect_download() as d: await page.click('[data-genosave]')
         dl=await d.value; ok('genogram picture saves',dl.suggested_filename.endswith('.png'))
         # slides: draw the genogram pieces through the real slide builder
-        r=await page.evaluate("""(()=>{ try{ const d=JSON.parse(JSON.stringify(Object.values(JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&v.cases}catch(e){return false}}))).cases)[0].data)); const G=genogramLayout(d); const kinds={}; G.prims.forEach(p=>{kinds[p.t+(p.g?':'+p.g:'')]=(kinds[p.t+(p.g?':'+p.g:'')]||0)+1}); return kinds; }catch(e){ return String(e) } })()""")
+        r=await page.evaluate("""(()=>{ try{ const cs=Object.values(JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&v.cases}catch(e){return false}}))).cases); let G=null; for(const c of cs){ const g=genogramLayout(JSON.parse(JSON.stringify(c.data))); if(g&&g.prims&&(!G||g.prims.length>G.prims.length)) G=g; } /* v48+ has several sample cases: use the largest genogram */ const kinds={}; G.prims.forEach(p=>{kinds[p.t+(p.g?':'+p.g:'')]=(kinds[p.t+(p.g?':'+p.g:'')]||0)+1}); return kinds; }catch(e){ return String(e) } })()""")
         ok('only drawing pieces the slides understand',isinstance(r,dict) and set(k.split(':')[0] for k in r)<= {'line','poly','shape','text'} and all(k in ('line','poly','text','shape:rect','shape:ellipse','shape:diamond') for k in r),r)
         ok('no console errors',not errs,errs[:3])
         await page.screenshot(path=QA+'/psych-page.png')
