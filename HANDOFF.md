@@ -1,4 +1,4 @@
-# Genogram: handoff (updated 2026-12-17 17:05: 1.8.2 Waiting for Apple review; 1.9.0 pushed to `store` (b4fafa0): Android free + one-time in-app “Genogram Plus”; next: her Play Console setup (merchant profile, product `genogram_plus`, price Free), testers)
+# Genogram: handoff (updated 2026-12-17 17:15: 1.8.2 Waiting for Apple review; 1.9.0 (Android free + one-time in-app “Genogram Plus”) on `store` `b4fafa0`, Play draft uploaded; privacy page updated; NEXT: walk her through Play Console setup for Plus, step 1 = payments profile / create product)
 
 ## 1. Project and audience
 - Family genogram maker for psychiatry residents and nurses, now sold as a phone app (App Store and Google Play). **Price: PAID (one-time) on the App Store** (she confirmed 2026-12-17; the review notes say so). **Google Play (decided 2026-12-17): FREE app + one-time in-app purchase “Genogram Plus”**, so closed testers need not buy anything. iOS stays paid upfront with everything unlocked; Plus exists only in the Android build. Owner: Ma. Isabella P. Navarro, MD (GitHub `isaymotion`). She does not code: explain plainly, one step at a time, short replies (often on her phone).
@@ -72,6 +72,7 @@ python3 <isaymotion-app-design skill>/scripts/check_design.py .     # PASS
 python3 <skill>/scripts/check_sw.py $P                              # PASS
 cd native && npm ci && node build-web.js android && node build-web.js ios && python3 -I ../../genogram-dt/tools/tests/t_native.py "$PWD/www"   # 11 of 11
 # screenshots: python3 -I ../genogram-dt/tools/store/shots.py <store checkout> /tmp/shots
+# Plus screenshots (free Android app): python3 -I ../genogram-dt/tools/store/plus_shots.py <android www copy> <out folder>
 # CI: gh run list --repo isaymotion/genogram --limit 10 ; gh run view <id> --log   (artifacts cannot be downloaded here)
 # PsychInterview's own tests: worktree of its dev-tools, bash tools/tests/run_all.sh <app>
 ```
@@ -91,21 +92,24 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 | Google Play account, upload key, Play upload | working; signed draft in closed testing 2026-11-26 |
 | Save PDF / picture / Share / Face ID in the phone app | fixed 2026-11-26 |
 | Her test on a real iPhone/iPad (TestFlight), incl. “Move people” | build 7 on iPad 2026-12-17: Save PDF, Save picture, Share file, passcode + Face/Touch ID, Move people all OK. iPhone not tried (same build) |
-| Play closed test running (12+ testers opted in, 14 days) | NOT started: she has no testers yet (2026-12-17); drafting a Facebook/Instagram call for testers |
+| Play closed test running (12+ testers opted in, 14 days) | NOT started: no testers yet; post drafted (`tools/store/tester-post.md`), waiting for the group and opt-in links |
 | App Store submission / review | 1.8.1 (build 5) rejected 2026-12-17 (2.3.10). **1.8.2 (build 7) resubmitted 2026-12-17 16:43, Waiting for Review**; reply sent to App Review; release set to automatic after approval. First version, so App Store Connect has no “What's New” field |
-| Play draft | 1.9.0 draft (free + Plus) from the 2026-12-17 17:00 run: roll out the NEWEST draft only |
+| Play draft | 1.9.0 draft (free + Plus) uploaded 2026-12-17 17:00 (Android build succeeded): roll out the NEWEST draft only |
+| iOS 1.9.0 build | queued on GitHub at 17:15 (TestFlight only; iOS looks the same; NOT for the review) |
 | Play listing, data safety, content rating, production access | unknown: ask. Play price must be **Free**; in-app product `genogram_plus` must be created (needs a payments/merchant profile). `listing.md` has the Play-only GENOGRAM PLUS paragraph |
 | Privacy page on `main` (Plus paragraph) | published 2026-12-17 (`b98c67e`, her OK): section “Genogram Plus (Android app)”, effective 17 December 2026 |
 | Her Tagalog review | not done as far as known |
 
-## 7. Next steps
-1. Ask whether Apple approved 1.8.2 (email from App Review). If rejected again, read the reason with her and fix on `store` (1.8.3).
-1b. **Play Console for 1.9.0 (walk her through):** Monetize with Play > Payments profile (merchant) if missing; then Monetize > Products > In-app products > Create product: ID `genogram_plus` (exact), name “Genogram Plus”, description from the Plus list, price (suggest the App Store price, USD 8.99, or her choice), Activate. App pricing stays Free. Settings > License testing: add her own and testers' Gmail addresses so they can buy Plus without being charged. Then roll out the newest closed-testing draft.
-2. **Google Play testers:** she has none (2026-12-17). Play price = Free (decided; a free Play app can never become paid, in-app purchase is fine). Her Facebook/Instagram tester post was drafted in the 2026-12-17 chat (needs the group link and opt-in link). Add testers to Settings > License testing so they can try Plus without being charged. She also needs a Google Payments merchant profile and the in-app product “Genogram Plus” (ID in `native/`, see 1.9.0). Then: create a Google Group (e.g. genogram-testers) or an email list, add it under Test and release > Closed testing > Testers, roll out the newest draft (1.9.0), copy the opt-in link into her post. Needs 12+ testers opted in for 14 days in a row (aim for 15-20).
-3. Then walk her through the rest of Play, one step at a time: listing text and graphics from `native/store/`, Data safety “no data collected”, content rating, target audience 18+, price, then “Apply for production” after the 14 days.
-4. If the Tagalog is still unreviewed, say so and offer English-first.
-5. Next app version if she asks for a feature: Genogram 1.10.0 (or 1.9.1 for a fix); PsychInterview v51 (only for drawing changes).
-- Ideas not built: sexual orientation marks, moving people up or down, in-laws beyond a sibling's partner, Tagalog on the chart, Tagalog search, linking from her other apps.
+## 7. Next steps (one question at a time, plain words; she is often on her phone)
+1. **Very next message (she was just asked this, no answer yet):** Play Console > Genogram > Monetize with Play > Products > One-time products (or “In-app products”): does she see **Create product**, or a request to **set up a payments profile** (merchant account)? If the latter: walk her through it (legal name Ma. Isabella Pamintuan Navarro, Philippines, her bank details typed by HER, never in chat).
+2. Create the product: ID **`genogram_plus`** (exact, permanent), name “Genogram Plus”, description from the five Plus lines (`js/app.js` `plusListHTML`), one-time, price her choice (App Store is USD 8.99), Activate. App pricing stays **Free**.
+3. Settings > License testing: add her Gmail (and later testers') so Plus can be bought without being charged.
+4. Testers: create a Google Group (e.g. genogram-testers), add it under Test and release > Closed testing > Testers, roll out the NEWEST draft (1.9.0, from the 2026-12-17 17:00 run), copy the opt-in link. Her post (Facebook + Instagram) is in `tools/store/tester-post.md` on this branch: fill in the two links. 12+ testers must stay opted in 14 days in a row (aim 15-20); record the start date.
+5. Ask her to try Plus on her own Android phone once the draft is live: locks show “Plus”, Unlock opens Google Play's payment sheet, Restore works after reinstall. Fix anything on `store` (1.9.1).
+6. Ask whether Apple approved 1.8.2 (email). If rejected, fix on `store` (1.9.1 also works for iOS).
+7. Rest of Play, one step at a time: listing text/graphics from `native/store/` (Play description uses the Play-only GENOGRAM PLUS paragraph and its own passcode line), Data safety “No data collected” (purchases are handled by Google Play), content rating, target audience 18+, then “Apply for production” after the 14 days.
+8. Tagalog: the Plus strings are new drafts; her review is still pending.
+- Ideas not built: sexual orientation marks, moving people up or down, Tagalog on the chart, Tagalog search, linking from her other apps; abuse/neglect lines may move to Free if she asks.
 
 ## 8. Pitfalls learned
 - Other chats work on this repo too (the 25-26 November store work came from other sessions and did not update this file). Always `git fetch` all branches and read `git log origin/store` first.
@@ -130,4 +134,4 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 - Apple enrollment: the “unknown error” came from a US-store Apple Account; moving it to the Philippines store fixed it.
 
 ## 9. Files to re-attach
-None. Everything is in the two repos and this branch. Older detail (1.0-1.7 history, earlier store steps) is in this file's git history on `dev-tools`.
+None. Not kept anywhere: the one-off patch scripts of 1.9.0 (already applied and committed). Everything is in the two repos and this branch. Older detail (1.0-1.7 history, earlier store steps) is in this file's git history on `dev-tools`.
