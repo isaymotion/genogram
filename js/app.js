@@ -1065,11 +1065,13 @@
       '<p class="hint">' + esc(tx('Always free: backups, the passcode lock, the guide and Tagalog.')) + '</p>' +
       '<p class="plus-sheet__acts"><button type="button" class="btn btn--solid" data-plus-act="buy">' + esc(N.plusPrice ? txf('Unlock for {price}', { price: N.plusPrice }) : tx('Unlock Genogram Plus')) + '</button>' +
       '<button type="button" class="btn" data-plus-act="restore">' + esc(tx('Restore purchase')) + '</button><button type="button" class="link-btn" data-plus-act="close">' + esc(tx('Not now')) + '</button></p>' +
+      (N.redeemCode ? '<p class="plus-sheet__code"><button type="button" class="link-btn" data-plus-act="code">' + esc(tx('Have a code?')) + '</button></p>' +
+        '<p class="plus-sheet__code" id="plus-code" hidden><label for="plus-code-in">' + esc(tx('Code')) + '</label> <input id="plus-code-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"> <button type="button" class="btn" data-plus-act="redeem">' + esc(tx('Use code')) + '</button></p>' : '') +
       '<p class="status" id="plus-status" role="status" aria-live="polite"></p></div>';
     document.body.appendChild(el);
     var st = el.querySelector('#plus-status'), busy = false;
     var close = function () { el.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) try { back.focus({ preventScroll: true }); } catch (e) {} };
-    var onKey = function (e) { if (e.key === 'Escape') close(); };
+    var onKey = function (e) { if (e.key === 'Escape') close(); else if (e.key === 'Enter' && e.target && e.target.id === 'plus-code-in') { e.preventDefault(); var rb = el.querySelector('[data-plus-act="redeem"]'); if (rb) rb.click(); } };
     var done = function () { st.textContent = tx('Thank you! Genogram Plus is on.'); setTimeout(function () { close(); rerender(); }, 1200); };
     document.addEventListener('keydown', onKey);
     el.addEventListener('click', function (e) {
@@ -1077,6 +1079,11 @@
       var b = e.target.closest('[data-plus-act]'); if (!b || busy) return;
       var a = b.getAttribute('data-plus-act');
       if (a === 'close') { close(); return; }
+      if (a === 'code') { var cb = el.querySelector('#plus-code'); cb.hidden = false; b.parentNode.hidden = true; el.querySelector('#plus-code-in').focus(); return; }
+      if (a === 'redeem') { var ci = el.querySelector('#plus-code-in'); if (!ci.value.trim()) { ci.focus(); return; }
+        busy = true; st.textContent = tx('Checking the code…');
+        N.redeemCode(ci.value).then(function (ok) { busy = false; if (ok) done(); else st.textContent = tx('That code did not work.'); }, function () { busy = false; st.textContent = tx('That code did not work.'); });
+        return; }
       if (!N.buyPlus) { st.textContent = tx('The store cannot be reached right now. Try again later.'); return; }
       busy = true; st.textContent = tx('Opening the store…');
       var p = a === 'buy' ? N.buyPlus() : N.restorePlus().then(function (o) { return o ? 'ok' : 'none'; });

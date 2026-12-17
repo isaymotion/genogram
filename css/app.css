@@ -407,3 +407,6 @@ input[data-plus],textarea[data-plus]{background:var(--tint);cursor:pointer}
 .plus-list{margin:10px 0;padding-left:1.2em}
 .plus-list li{margin:4px 0}
 .plus-sheet__acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 4px}
+.plus-sheet__code{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 0;font-size:.92em}
+.plus-sheet__code[hidden]{display:none}
+.plus-sheet__code input{flex:1 1 9em;min-width:0;text-transform:uppercase;letter-spacing:.04em}

@@ -499,5 +499,11 @@ window.CONTENT_TL = {
   "Made with Genogram": "Made with Genogram",
   /* 1.9.0 Plus privacy row; draft */
   "Genogram Plus": "Genogram Plus",
-  "The upgrade is bought through your phone’s store, which handles the payment. The app only asks the store whether your account owns Genogram Plus and keeps that yes or no on this phone. It never sees your payment details.": "Binibili ang upgrade sa store ng iyong telepono, na siyang humahawak sa bayad. Itinatanong lang ng app sa store kung pagmamay-ari ng account mo ang Genogram Plus, at itinatago ang oo o hindi sa teleponong ito. Hindi nito nakikita ang mga detalye ng iyong bayad."
+  "The upgrade is bought through your phone’s store, which handles the payment. The app only asks the store whether your account owns Genogram Plus and keeps that yes or no on this phone. It never sees your payment details.": "Binibili ang upgrade sa store ng iyong telepono, na siyang humahawak sa bayad. Itinatanong lang ng app sa store kung pagmamay-ari ng account mo ang Genogram Plus, at itinatago ang oo o hindi sa teleponong ito. Hindi nito nakikita ang mga detalye ng iyong bayad.",
+  /* 1.9.1 review code */
+  "Have a code?": "May code ka ba?",
+  "Code": "Code",
+  "Use code": "Gamitin ang code",
+  "Checking the code…": "Sinusuri ang code…",
+  "That code did not work.": "Hindi gumana ang code na iyan."
 };

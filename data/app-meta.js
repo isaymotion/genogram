@@ -3,7 +3,7 @@ window.APP_META = {
   name: 'Genogram',
   short: 'Genogram',
   tagline: 'Family genogram maker',
-  version: '1.9.0',
+  version: '1.9.1',
   repo: 'genogram',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };

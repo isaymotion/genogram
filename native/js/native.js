@@ -58,8 +58,8 @@
   var noop = function () {}, plusReady = Promise.resolve(), plusCheck = noop;
   if (window.GENO_FREEMIUM) {
     var IAP = C.registerPlugin('NativePurchases'), PID = 'genogram_plus', PKEY = 'geno-plus', N = window.GenoNative;
-    N.plus = false; N.plusPrice = '';
-    var setPlus = function (on) { on = !!on; var was = N.plus; N.plus = on; Prefs.set({ key: PKEY, value: on ? '1' : '' }).catch(noop); if (was !== on) window.dispatchEvent(new Event('genoplus')); return on; };
+    N.plus = false; N.plusPrice = ''; var review = false, RKEY = 'geno-review';
+    var setPlus = function (on) { on = !!on || review; var was = N.plus; N.plus = on; Prefs.set({ key: PKEY, value: on ? '1' : '' }).catch(noop); if (was !== on) window.dispatchEvent(new Event('genoplus')); return on; };
     var owned = function () {
       return IAP.getPurchases({ productType: 'inapp' }).then(function (r) {
         return ((r && r.purchases) || []).some(function (t) { return t && t.productIdentifier === PID && (t.purchaseState == null || String(t.purchaseState) === '1'); });
@@ -77,7 +77,21 @@
     N.restorePlus = function () {
       return IAP.restorePurchases().catch(noop).then(owned).then(function (o) { if (o) setPlus(true); return o; }, function () { return false; });
     };
-    plusReady = Prefs.get({ key: PKEY }).then(function (g) { N.plus = !!(g && g.value === '1'); }, noop);
+    /* Review code (1.9.1): store reviewers cannot pay, so a code given only to them unlocks Plus
+       on that one device. Only a PBKDF2 hash of the code is here; the code itself is in the private project notes. */
+    var RC = { salt: '29341a09ee7ac3ddff42527c1a165c4e', iter: 200000, hash: '93344843d0444ac4ecdb600d38fbc3f6add96d94295e0f06acf2c82105685b19' };
+    N.redeemCode = function (text) {
+      var c = String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (c.length === 16 && c.indexOf('GENO') === 0) c = c.slice(4);
+      if (c.length !== 12 || !(window.crypto && crypto.subtle)) return Promise.resolve(false);
+      var hex = function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); };
+      var salt = new Uint8Array(RC.salt.match(/../g).map(function (x) { return parseInt(x, 16); }));
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveBits'])
+        .then(function (k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: RC.iter }, k, 256); })
+        .then(function (b) { if (hex(b) !== RC.hash) return false; review = true; Prefs.set({ key: RKEY, value: '1' }).catch(noop); setPlus(true); return true; }, function () { return false; });
+    };
+    plusReady = Promise.all([Prefs.get({ key: PKEY }), Prefs.get({ key: RKEY }).catch(noop)]).then(function (g) {
+      review = !!(g[1] && g[1].value === '1'); N.plus = review || !!(g[0] && g[0].value === '1'); }, noop);
     plusCheck = function () {   // after the app has started; one store request at a time
       IAP.restorePurchases().catch(noop).then(owned).then(setPlus, noop)
         .then(function () { return IAP.getProducts({ productIdentifiers: [PID], productType: 'inapp' }); })

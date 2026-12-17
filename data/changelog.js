@@ -4,6 +4,24 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.9.1',
+    date: '2026-12-17',
+    only: 'freemium',
+    title: "Genogram Plus codes",
+    items: [
+      { type: 'feature', text: "The Genogram Plus screen now has “Have a code?” for unlocking Plus with a code you were given." }
+    ]
+  },
+  {
+    version: '1.9.1',
+    date: '2026-12-17',
+    only: 'full',
+    title: "Small improvements",
+    items: [
+      { type: 'update', text: "Small improvements behind the scenes. Your genograms look and work exactly the same." }
+    ]
+  },
+  {
     version: '1.9.0',
     date: '2026-12-17',
     only: 'freemium',
