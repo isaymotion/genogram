@@ -7,7 +7,8 @@
 #   ASC_KEY_P8       The whole text of the downloaded AuthKey_XXXX.p8 file
 #   APPLE_TEAM_ID    10-character Team ID (developer.apple.com > Account > Membership details)
 # Signing is automatic: Xcode uses the API key to make the certificate and profile it needs, so nothing else is stored here.
-# The build number is the run number, so every upload is accepted; the version (1.8.1) comes from Xcode's MARKETING_VERSION.
+# Each new Mac makes a new development certificate, so ci/clean_dev_certs.py deletes those robot-made ones before and after the build.
+# The build number is the run number, so every upload is accepted; the version comes from Xcode's MARKETING_VERSION.
 name: iOS build and upload
 on:
   push:
@@ -44,6 +45,8 @@ jobs:
           mkdir -p ~/.appstoreconnect/private_keys
           printf '%s\n' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
           echo "KEY_PATH=$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8" >> $GITHUB_ENV
+      - name: Remove development certificates left by earlier cloud builds
+        run: pip3 install --quiet --break-system-packages pyjwt cryptography && python3 ci/clean_dev_certs.py
       - name: Archive
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
@@ -77,5 +80,8 @@ jobs:
             -exportOptionsPlist $RUNNER_TEMP/ExportOptions.plist -exportPath $RUNNER_TEMP/out \
             -allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - name: Remove this run's development certificate
+        if: always()
+        run: python3 ci/clean_dev_certs.py || true
       - if: always()
         run: rm -f ~/.appstoreconnect/private_keys/*.p8
