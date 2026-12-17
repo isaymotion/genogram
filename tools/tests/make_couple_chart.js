@@ -1,6 +1,6 @@
 // A chart that uses every line pattern, colour, house and mark of the 1.3.0 couple kinds. Writes the same file as make_stress_chart.js,
 // so t_pptx.py picks it up: node make_couple_chart.js [set]   (set 0..3: which seven kinds; default 1)
-const G=require(require('path').resolve(__dirname,'../../../genogram/js/genogram-engine.js'));
+const G=require(require('path').resolve(process.env.GENO_APP||process.cwd(),'js/genogram-engine.js'));
 const QA=process.env.GENO_QA||'/tmp/geno-qa'; require('fs').mkdirSync(QA+'/pp',{recursive:true});
 const pickSets=[['Legal separation','Widowed','Nullity','Divorce','Engagement','Separated','Married'],
  ['Cohabitation','Engagement and cohabitation','Legal cohabitation and legal separation','Non-sentimental cohabitation and separation','Legal cohabitation','Cohabitation and separation','Engagement and separation'],

@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
         tag='phone app' if native else 'website'
         pg.goto('http://localhost:8782/#/privacy'); pg.wait_for_timeout(600); main=pg.inner_text('main'); box=pg.inner_text('.backup__text')
-        ok(tag+': privacy wording', (("app’s own storage" in main and 'Face ID' in main and 'browser' not in main) if native else ("browser’s storage" in main and 'Face ID' not in main)), main[:200])
+        ok(tag+': privacy wording', (("app’s own storage" in main and 'fingerprint unlock' in main and 'browser' not in main) if native else ("browser’s storage" in main and 'fingerprint unlock' not in main)), main[:200])
         ok(tag+': backup box wording', (('phone or tablet' in box) if native else ('this browser' in box)), box)
         pg.evaluate("localStorage.setItem('g:v1:lang',JSON.stringify('tl'))"); pg.reload(); pg.wait_for_timeout(600)
         tl=pg.inner_text('main')+pg.inner_text('.backup__text')
