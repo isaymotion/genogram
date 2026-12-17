@@ -1,10 +1,10 @@
-# Genogram: handoff (updated 2026-12-17 16:50: 1.8.2 resubmitted to Apple, Waiting for Review; DECIDED: Play = free app + one-time in-app upgrade “Genogram Plus” (Android only); building 1.9.0)
+# Genogram: handoff (updated 2026-12-17 17:05: 1.8.2 Waiting for Apple review; 1.9.0 pushed to `store` (b4fafa0): Android free + one-time in-app “Genogram Plus”; next: her Play Console setup (merchant profile, product `genogram_plus`, price Free), testers)
 
 ## 1. Project and audience
 - Family genogram maker for psychiatry residents and nurses, now sold as a phone app (App Store and Google Play). **Price: PAID (one-time) on the App Store** (she confirmed 2026-12-17; the review notes say so). **Google Play (decided 2026-12-17): FREE app + one-time in-app purchase “Genogram Plus”**, so closed testers need not buy anything. iOS stays paid upfront with everything unlocked; Plus exists only in the Android build. Owner: Ma. Isabella P. Navarro, MD (GitHub `isaymotion`). She does not code: explain plainly, one step at a time, short replies (often on her phone).
 - Repo `isaymotion/genogram` (public). Branches:
   - `main` = **landing page only** (since 2026-11-25, `c991881`, PR #2): `index.html`, `privacy.html` (store privacy URL https://isaymotion.github.io/genogram/privacy.html), `sw.js` that retires the old offline web app (visitors with saved genograms get a button that downloads them as an app backup), `fonts/`, `icons/`. GitHub Pages publishes it.
-  - `store` = **the app** (root: `index.html css js data fonts icons sw.js`) + `native/` (Capacitor 8 wrapper) + `.github/workflows/{android,ios,ios-listing}.yml`. HEAD 1.8.2 + iOS certificate cleanup (2026-12-17). **Never merge `main` into `store`** (it would delete the app).
+  - `store` = **the app** (root: `index.html css js data fonts icons sw.js`) + `native/` (Capacitor 8 wrapper) + `.github/workflows/{android,ios,ios-listing}.yml`. HEAD 1.9.0 (`b4fafa0`, 2026-12-17): Genogram Plus. **Never merge `main` into `store`** (it would delete the app).
   - `dev-tools` = this file and the test tools; never published.
   - Old feature branches (`ios-cloud-build`, `ios-listing`, `listing-keep-name`, `claude/play-upload`, `fix-save`, `landing-page`) are merged; ignore them.
 - Sister app: PsychInterview, `isaymotion/case-psychinterview` (main `8beee9d`, v50, 2026-12-17). It carries the same genogram drawing code (still in step).
@@ -22,6 +22,7 @@
 - Existing genograms must draw exactly the same (`regress.js`).
 - **Store wording rule (her standing instruction, all her apps):** the iOS build must never mention Google Play / Android; the Android build must never mention Apple, App Store, iOS, iPhone, iPad, Face ID, Touch ID. In-app text stays neutral ("phone app", "face or fingerprint"). `native/build-web.js ios|android` removes Apple web tags (apple-* meta, apple-touch-icon, `-apple-system`) and FAILS the build on banned words in `www` (skips Capacitor's own `js/capacitor.js`). Store listings: the Play description uses its own passcode line (see `listing.md`).
 - **Free vs Plus split (her decision 2026-12-17, Android only):** Free = patient, parents, siblings, partner, children, grandparents; sex, age, deceased, psychiatric disorder, substance use, lives with patient; couple lines married/separated/divorced; relationship lines close/distant/conflictual/cut off; automatic layout; Save picture with a small “Made with Genogram” line. Plus = all other relatives (great-grandparents, aunts/uncles, cousins, in-laws, pets, others), all other symbols (twins, adopted/foster, pregnancy/losses, gender identity, medical illness, year born/died), all couple kinds, all relationship lines (incl. enmeshed, hostile, abuse, neglect, caregiver: she was told abuse/neglect are in Plus and may move them to Free), Move people, household outline, notes under the chart, Save PDF, Share file, clean pictures. ALWAYS free: passcode + face/fingerprint lock, backup/restore, Tagalog, guide. Locked items stay visible with a lock; samples show everything; files from Plus users open and draw fully, only editing locked parts is blocked. Drawing engine unchanged (PsychInterview unaffected).
+- **How Plus is built (1.9.0):** `native/build-web.js android` adds `window.GENO_FREEMIUM = true` to `www/index.html`; iOS and the website never set it, so everything stays open there and no Plus text is shown (changelog entries carry `only: 'freemium' | 'full'`; the Plus privacy row has a 3rd element `'plus'`). `js/app.js` “Genogram Plus” block: `FREE_ROLES` / `FREE_COUPLE` / `FREE_LINKS`, `plusOn()`, `plusOpts()` (marks locked `<option>`s “· Plus”, the selected one never), `lockAttr()` / `lockRO()` (`data-plus` buttons / read-only fields), a capture click listener that opens `showPlus()`, `markCanvas()` (the “Made with Genogram” strip under free pictures), About card `plusCard()`. `native/js/native.js` part 4: plugin `@capgo/native-purchases` 8.11.2 (Play Billing on the phone, no server), product ID **`genogram_plus`** (in-app, one-time), `GenoNative.plus / plusPrice / buyPlus() / restorePlus()`, cache key `geno-plus` in Preferences, store re-checked 1.5 s after start (refund turns Plus off), event `genoplus`. `capacitor.config.json` `ios.includePlugins` leaves the purchase plugin out of the iOS app. Test: `t_190.py <android www> <ios www>` (33 of 33, in `run_all.sh`).
 - App ID `com.isaymotion.genogram` on both stores (permanent). Seller: her legal name, Ma. Isabella Pamintuan Navarro (Apple individual account, Philippines).
 
 ## 3. Architecture and data
@@ -61,6 +62,7 @@ python3 -I $T/t_150.py "$PWD" $P         # 10 of 10
 python3 -I $T/t_160.py "$PWD" $P         # 16 of 16
 python3 -I $T/t_170.py "$PWD" $P         # 13 of 13
 python3 -I $T/t_181.py "$PWD"            # 8 of 8
+# t_190 (Genogram Plus) needs the android and ios www folders: see run_all.sh   # 33 of 33
 python3 $T/t_app.py "$PWD" /tmp/geno-out # errors []
 git -C ../genogram show e244a08:js/genogram-engine.js > /tmp/old-engine.js   # or the last release
 node $T/regress.js /tmp/old-engine.js js/genogram-engine.js         # IDENTICAL
@@ -79,7 +81,7 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 ## 6. Status (2026-12-17)
 | Item | State |
 |---|---|
-| App features 1.0 to 1.8.1 | done (see `data/changelog.js` on `store`) |
+| App features 1.0 to 1.9.0 | done (see `data/changelog.js` on `store`); 1.9.0 = Genogram Plus on Android |
 | PsychInterview genogram in step | yes (checked on v50) |
 | Landing page on `main`, web app retired | done 2026-11-25 |
 | Icons (option C), splash, listing text, screenshots, privacy page | done |
@@ -91,12 +93,14 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 | Her test on a real iPhone/iPad (TestFlight), incl. “Move people” | build 7 on iPad 2026-12-17: Save PDF, Save picture, Share file, passcode + Face/Touch ID, Move people all OK. iPhone not tried (same build) |
 | Play closed test running (12+ testers opted in, 14 days) | NOT started: she has no testers yet (2026-12-17); drafting a Facebook/Instagram call for testers |
 | App Store submission / review | 1.8.1 (build 5) rejected 2026-12-17 (2.3.10). **1.8.2 (build 7) resubmitted 2026-12-17 16:43, Waiting for Review**; reply sent to App Review; release set to automatic after approval. First version, so App Store Connect has no “What's New” field |
-| Play draft | 1.8.2 drafts in closed testing 2026-12-17 (two runs; roll out the newest) |
-| Play listing, data safety, content rating, production access | unknown: ask |
+| Play draft | 1.9.0 draft (free + Plus) from the 2026-12-17 17:00 run: roll out the NEWEST draft only |
+| Play listing, data safety, content rating, production access | unknown: ask. Play price must be **Free**; in-app product `genogram_plus` must be created (needs a payments/merchant profile). `listing.md` has the Play-only GENOGRAM PLUS paragraph |
+| Privacy page on `main` (Plus paragraph) | written but NOT pushed: auto mode blocked the push to `main` (public site) on 2026-12-17; needs her OK. Text: new section “Genogram Plus (Android app)”, effective date 17 December 2026, “no network requests” sentence qualified |
 | Her Tagalog review | not done as far as known |
 
 ## 7. Next steps
 1. Ask whether Apple approved 1.8.2 (email from App Review). If rejected again, read the reason with her and fix on `store` (1.8.3).
+1b. **Play Console for 1.9.0 (walk her through):** Monetize with Play > Payments profile (merchant) if missing; then Monetize > Products > In-app products > Create product: ID `genogram_plus` (exact), name “Genogram Plus”, description from the Plus list, price (suggest the App Store price, USD 8.99, or her choice), Activate. App pricing stays Free. Settings > License testing: add her own and testers' Gmail addresses so they can buy Plus without being charged. Then roll out the newest closed-testing draft.
 2. **Google Play testers:** she has none (2026-12-17). Play price = Free (decided; a free Play app can never become paid, in-app purchase is fine). Her Facebook/Instagram tester post was drafted in the 2026-12-17 chat (needs the group link and opt-in link). Add testers to Settings > License testing so they can try Plus without being charged. She also needs a Google Payments merchant profile and the in-app product “Genogram Plus” (ID in `native/`, see 1.9.0). Then: create a Google Group (e.g. genogram-testers) or an email list, add it under Test and release > Closed testing > Testers, roll out the newest 1.8.2 draft, copy the opt-in link into her post. Needs 12+ testers opted in for 14 days in a row (aim for 15-20).
 3. Then walk her through the rest of Play, one step at a time: listing text and graphics from `native/store/`, Data safety “no data collected”, content rating, target audience 18+, price, then “Apply for production” after the 14 days.
 4. If the Tagalog is still unreviewed, say so and offer English-first.
@@ -118,6 +122,8 @@ Release helpers: `tools/release/` on this branch (`tl_add.py`, `psych_apply.py`,
 - PsychInterview redraws 250 ms after a change: wait 600 ms in tests.
 - Store screenshots: `shots.py` scrolls `#canvas` under the top bar on phones; Android shots are 1080x2160.
 - Resubmitting after a rejection: change the version number and build on the version page, Save, reply under App Review, then version page > **Update Review**, then **Resubmit to App Review** on the submission page (greyed until Update Review).
+- A purchase can only be tested on a real Android phone from the Play Store (closed test) with the product active; in tests here the plugin is mocked (t_190). If “Unlock” says the store cannot be reached, the product ID or the Play setup is the first suspect.
+- Auto mode refused pushes that touch `main` (the public website) and a combined `checkout -B` + push; push `store` alone with `git push origin HEAD:store` from the worktree.
 - Apple reviews the What's new page: never name a store or platform in app text (see rule in section 2).
 - iOS SDK warning: from April 2027 uploads need the iOS 27 SDK; `ios.yml` picks the newest Xcode on the runner, check the runner image then.
 - `make_couple_chart.js` now loads the engine from the current folder (run tests from the `store` checkout).
